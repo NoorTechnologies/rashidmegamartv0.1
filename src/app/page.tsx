@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Truck, Package, ShoppingBag, Wallet, ClipboardList } from "lucide-react";
+import { ArrowRight, ShieldCheck, Truck, Package, Wallet, ClipboardList } from "lucide-react";
 import Footer from "@/components/Footer";
 import KitCard from "@/components/KitCard";
 import { getStoreKits } from "@/lib/catalog";
@@ -43,9 +43,6 @@ export default async function HomePage() {
           <div data-reveal-item className="mt-3 flex w-full max-w-[520px] flex-col gap-2 min-[420px]:flex-row sm:mt-5">
             <Link href="/kits" className="rmm-button-primary inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm shadow-sm">
               Explore Grocery Kits <ArrowRight size={18} />
-            </Link>
-            <Link href="/shop" className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-[#D8CBB8] bg-white px-5 py-3 text-sm font-extrabold text-[#168447] shadow-sm transition hover:border-[#168447] hover:bg-[#F7FAF7]">
-              Shop Products <ShoppingBag size={17} />
             </Link>
           </div>
           <div data-reveal-item className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] font-semibold text-[#686868] sm:mt-5 sm:gap-x-5 sm:text-xs">
