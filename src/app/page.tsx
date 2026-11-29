@@ -2,14 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Truck, Package, ShoppingBag, Wallet, ClipboardList } from "lucide-react";
 import Footer from "@/components/Footer";
-import FeaturedKitsCarousel from "@/components/FeaturedKitsCarousel";
+import KitCard from "@/components/KitCard";
 import { getStoreKits } from "@/lib/catalog";
 
 export default async function HomePage() {
   const kits = await getStoreKits();
   const availableKits = kits.filter((kit) => kit.isAvailable);
-  const featuredKits = availableKits.filter((kit) => kit.isFeatured).slice(0, 4);
-  const displayKits = featuredKits.length ? featuredKits : availableKits.slice(0, 4);
+  const featuredKits = availableKits.filter((kit) => kit.isFeatured).slice(0, 6);
+  const displayKits = featuredKits.length ? featuredKits : availableKits.slice(0, 6);
   const startingPrice = availableKits.length
     ? Math.min(...availableKits.map((kit) => kit.price))
     : null;
@@ -85,7 +85,11 @@ export default async function HomePage() {
           <Link href="/kits" className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#168447] transition hover:text-[#106B38] sm:text-xs">View All <ArrowRight size={15} /></Link>
         </div>
         {displayKits.length ? (
-          <FeaturedKitsCarousel kits={displayKits} />
+          <div data-reveal-group className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            {displayKits.map((kit, index) => (
+              <div key={kit.id} data-reveal-item><KitCard kit={kit} eagerImage={index < 2} /></div>
+            ))}
+          </div>
         ) : (
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 text-center sm:p-8">
             <Package className="mx-auto text-[#F7C928]" size={30} />
