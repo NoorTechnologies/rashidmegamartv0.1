@@ -31,6 +31,39 @@ type DatabaseCategory = {
   sort_order: number;
 };
 
+type DatabaseProduct = {
+  id: string;
+  name: string;
+  brand: string;
+  category_id: string | null;
+  pack_size: string;
+  price: number | string;
+  old_price: number | string | null;
+  image: string | null;
+  description: string | null;
+  is_featured: boolean;
+  is_best_seller: boolean;
+  is_available: boolean;
+  stock: number | null;
+};
+
+export type StoreProduct = {
+  id: string;
+  name: string;
+  brand: string;
+  category_id: string | null;
+  category_name: string;
+  pack_size: string;
+  price: number;
+  old_price: number | null;
+  image: string;
+  description: string;
+  is_featured: boolean;
+  is_best_seller: boolean;
+  is_available: boolean;
+  stock: number | null;
+};
+
 export type StoreCategory = DatabaseCategory;
 
 async function readTable<T>(path: string): Promise<T[]> {
@@ -58,8 +91,8 @@ async function readTable<T>(path: string): Promise<T[]> {
   return response.json() as Promise<T[]>;
 }
 
-export async function getStoreCatalog(): Promise<{ kits: GroceryKit[]; categories: StoreCategory[] }> {
-  const [databaseKits, databaseItems, categories] = await Promise.all([
+export async function getStoreCatalog(): Promise<{ kits: GroceryKit[]; categories: StoreCategory[]; products: StoreProduct[] }> {
+  const [databaseKits, databaseItems, categories, databaseProducts] = await Promise.all([
     readTable<DatabaseKit>(
       "kits?select=id,name,subtitle,category_id,image,price,old_price,discount,description,is_featured,is_available&is_available=eq.true&order=created_at.asc"
     ),
@@ -68,6 +101,9 @@ export async function getStoreCatalog(): Promise<{ kits: GroceryKit[]; categorie
     ),
     readTable<DatabaseCategory>(
       "categories?select=id,name,image,description,href,sort_order&is_active=eq.true&order=sort_order.asc"
+    ),
+    readTable<DatabaseProduct>(
+      "products?select=id,name,brand,category_id,pack_size,price,old_price,image,description,is_featured,is_best_seller,is_available,stock&is_available=eq.true&order=created_at.asc"
     ),
   ]);
 
@@ -97,7 +133,26 @@ export async function getStoreCatalog(): Promise<{ kits: GroceryKit[]; categorie
     isAvailable: Boolean(kit.is_available),
   }));
 
-  return { kits, categories };
+  const products: StoreProduct[] = databaseProducts
+    .filter((product) => !product.category_id || categoryNames.has(product.category_id))
+    .map((product) => ({
+      id: product.id,
+      name: product.name,
+      brand: product.brand || "",
+      category_id: product.category_id,
+      category_name: (product.category_id && categoryNames.get(product.category_id)) || "Other essentials",
+      pack_size: product.pack_size || "",
+      price: Number(product.price),
+      old_price: product.old_price === null ? null : Number(product.old_price),
+      image: product.image || "/hero.png",
+      description: product.description || "",
+      is_featured: Boolean(product.is_featured),
+      is_best_seller: Boolean(product.is_best_seller),
+      is_available: Boolean(product.is_available),
+      stock: product.stock,
+    }));
+
+  return { kits, categories, products };
 }
 
 export async function getStoreKits(): Promise<GroceryKit[]> {
