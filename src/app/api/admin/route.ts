@@ -26,6 +26,19 @@ export async function GET(req:NextRequest){
 export async function POST(req:NextRequest){
  if(!URL||!KEY)return NextResponse.json({error:"Admin service is not configured."},{status:503});
  const body=await req.json().catch(()=>({})) as Record<string,any>;
+ if(body.action==="password-login"){
+  const email=String(body.email||"").trim().toLowerCase();
+  const password=String(body.password||"");
+  if(email!=="technoorpvt@gmail.com"||password.length<8)return NextResponse.json({error:"Enter the authorized admin email and a valid password."},{status:400});
+  const r=await auth("token?grant_type=password",{email,password});
+  if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});
+  const p=await r.json();
+  if(!p.access_token||!p.refresh_token||!p.user?.id)return NextResponse.json({error:"Supabase did not return a valid login session."},{status:401});
+  const s:Session={access_token:p.access_token,refresh_token:p.refresh_token,expires_at:Math.floor(Date.now()/1000)+(p.expires_in||3600),user:p.user};
+  const check=await rest("rpc/is_current_admin",s,{method:"POST",body:"{}"});
+  if(!check.ok||(await check.json())!==true){await fetch(URL+"/auth/v1/logout",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token}}).catch(()=>undefined);return NextResponse.json({error:"This account is not authorized for the Admin Panel."},{status:403});}
+  const res=NextResponse.json({ok:true});cookie(res,s);return res;
+ }
  if(body.action==="send-code"){
   const email=String(body.email||"").trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return NextResponse.json({error:"Enter a valid email address."},{status:400});
   const r=await auth("otp",{email,create_user:false,should_create_user:false});if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});return NextResponse.json({ok:true});
