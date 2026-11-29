@@ -5,6 +5,8 @@ import Footer from "@/components/Footer";
 import KitCard from "@/components/KitCard";
 import { getStoreKits } from "@/lib/catalog";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const kits = await getStoreKits();
   const availableKits = kits.filter((kit) => kit.isAvailable);
