@@ -16,6 +16,7 @@ const navItems = [
 export default function BottomNav() {
   const pathname = usePathname();
   const { totalItems } = useCart();
+  if (pathname.startsWith("/admin")) return null;
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
