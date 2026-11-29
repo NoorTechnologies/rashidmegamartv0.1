@@ -7,7 +7,7 @@ import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, Truck, ShieldCheck, Chevro
 
 import { useCart } from "@/context/CartContext";
 import { kits } from "@/data/kits";
-import { createCustomerOrder, getValidCustomerSession, requestPhoneOtp, verifyPhoneOtp, type CustomerSession } from "@/lib/customer-orders";
+import { createCustomerOrder, getValidCustomerSession, type CustomerSession } from "@/lib/customer-orders";
 
 const WHATSAPP_NUMBER = "918962531603";
 
@@ -35,9 +35,6 @@ export default function CartPage() {
   const [specialInstructions, setSpecialInstructions] = useState("");
   const [paymentPreference, setPaymentPreference] = useState<"cod" | "upi" | "confirm">("cod");
   const [formError, setFormError] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpNotice, setOtpNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Always use the current catalogue price, not a stale price stored in localStorage.
@@ -162,41 +159,14 @@ export default function CartPage() {
     setFormError("");
     if (!validateCheckout()) return;
 
-    const cleanPhone = phone.replace(/\D/g, "");
     const session = await getValidCustomerSession().catch(() => null);
-    const verifiedPhone = (session?.user.phone ?? "").replace(/\D/g, "").slice(-10);
-    if (session && verifiedPhone === cleanPhone) {
-      await completeVerifiedOrder(session);
+    if (!session) {
+      window.location.assign("/account?next=/cart");
       return;
     }
-
-    try {
-      setIsSubmitting(true);
-      await requestPhoneOtp(cleanPhone);
-      setOtpSent(true);
-      setOtpNotice("OTP sent to your mobile. Enter it below to save the order.");
-      setFormError("");
-    } catch (reason) {
-      setFormError(reason instanceof Error ? reason.message : "OTP could not be sent. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleVerifyCheckoutOtp = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setFormError("");
-    setOtpNotice("");
-    if (!validateCheckout()) return;
-    try {
-      setIsSubmitting(true);
-      const session = await verifyPhoneOtp(phone, otp);
-      await completeVerifiedOrder(session);
-    } catch (reason) {
-      setFormError(reason instanceof Error ? reason.message : "OTP verification failed. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    const savedName = String(session.user.user_metadata?.full_name ?? "").trim();
+    if (savedName && !customerName.trim()) setCustomerName(savedName);
+    await completeVerifiedOrder(session);
   };
 
   if (!isLoaded) {
@@ -332,11 +302,11 @@ export default function CartPage() {
               </div>
             </section>
 
-            <form id="cart-checkout" onSubmit={otpSent ? handleVerifyCheckoutOtp : handleWhatsAppEnquiry} className="space-y-3 rounded-2xl border border-[#E8DFD1] bg-white p-4 shadow-sm sm:p-5">
+            <form id="cart-checkout" onSubmit={handleWhatsAppEnquiry} className="space-y-3 rounded-2xl border border-[#E8DFD1] bg-white p-4 shadow-sm sm:p-5">
               <div>
-                <h2 className="text-lg font-black text-[#202124]">Send WhatsApp Enquiry</h2>
-                <p className="mt-1 text-xs text-[#686868]">Naam aur mobile number bharein. Account ya password ki zaroorat nahi.</p>
-                <p className="mt-1 text-[10px] text-[#81796F]">Order history secure rakhne ke liye mobile OTP verify hoga.</p>
+                <h2 className="text-lg font-black text-[#202124]">Place Order via WhatsApp</h2>
+                <p className="mt-1 text-xs text-[#686868]">Apni delivery details bharein. Order place karne ke liye email account se sign in karein.</p>
+                <p className="mt-1 text-[10px] text-[#81796F]">Account sign-in se aapki order history secure rahegi. No password.</p>
               </div>
               <label className="block text-xs font-bold text-[#202124]">
                 Your name *
@@ -344,16 +314,16 @@ export default function CartPage() {
               </label>
               <label className="block text-xs font-bold text-[#202124]">
                 Mobile number *
-                <input required type="tel" inputMode="numeric" autoComplete="tel" pattern="[6-9][0-9]{9}" maxLength={10} disabled={otpSent} value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile number" className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] px-3 text-sm outline-none focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10" />
+                <input required type="tel" inputMode="numeric" autoComplete="tel" pattern="[6-9][0-9]{9}" maxLength={10} disabled={passwordSent} value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile number" className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] px-3 text-sm outline-none focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10" />
               </label>
-              {otpSent ? (
+              {passwordSent ? (
                 <>
-                <p className="rounded-lg bg-[#EAF3E6] px-3 py-2 text-xs font-medium text-[#315F35]">{otpNotice}</p>
-                <button type="button" onClick={() => { setOtpSent(false); setOtp(""); setOtpNotice(""); setFormError(""); }} className="text-[11px] font-bold text-[#168447] underline">Change mobile number</button>
+                <p className="rounded-lg bg-[#EAF3E6] px-3 py-2 text-xs font-medium text-[#315F35]">{passwordNotice}</p>
+                <button type="button" onClick={() => { setpasswordSent(false); setpassword(""); setpasswordNotice(""); setFormError(""); }} className="text-[11px] font-bold text-[#168447] underline">Change mobile number</button>
                 <label className="block text-xs font-bold text-[#202124]">
-                  6-digit OTP *
-                  <input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="Enter OTP sent to your mobile" className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] px-3 text-sm tracking-[0.25em] outline-none focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10" />
-                  <button type="button" onClick={async () => { try { await requestPhoneOtp(phone); setFormError("A new OTP has been sent."); } catch (reason) { setFormError(reason instanceof Error ? reason.message : "Could not resend OTP."); } }} className="mt-2 text-[11px] font-bold text-[#168447] underline">Resend OTP</button>
+                  6-digit password *
+                  <input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={password} onChange={(event) => setpassword(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="Enter password sent to your mobile" className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] px-3 text-sm tracking-[0.25em] outline-none focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10" />
+                  <button type="button" onClick={async () => { try { await requestPhonepassword(phone); setFormError("A new password has been sent."); } catch (reason) { setFormError(reason instanceof Error ? reason.message : "Could not resend password."); } }} className="mt-2 text-[11px] font-bold text-[#168447] underline">Resend password</button>
                 </label>
                 </>
               ) : null}
@@ -376,7 +346,7 @@ export default function CartPage() {
               </label>
               {formError ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{formError}</p> : null}
               <button type="submit" disabled={isSubmitting} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#168447] px-4 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-[#106B38] active:scale-[0.99] disabled:cursor-wait disabled:opacity-60">
-                <Image src="/Whatsapp-3d.svg" alt="" width={22} height={22} unoptimized /> {isSubmitting ? "Please wait..." : otpSent ? "Verify OTP & Send Order" : "Continue to WhatsApp"}
+                <Image src="/Whatsapp-3d.svg" alt="" width={22} height={22} unoptimized /> {isSubmitting ? "Please wait..." : passwordSent ? "Verify password & Send Order" : "Continue to WhatsApp"}
               </button>
               <p className="flex items-center justify-center gap-1.5 text-center text-[10px] leading-4 text-[#777064]"><ShieldCheck size={13} /> Details will be shared with the store.</p>
             </form>
@@ -385,7 +355,7 @@ export default function CartPage() {
 
         <div className="fixed inset-x-0 bottom-[calc(70px+env(safe-area-inset-bottom))] z-40 border-t border-[#E8DFD1] bg-white/98 px-3 py-2 shadow-[0_-8px_24px_rgba(40,30,20,0.08)] backdrop-blur-lg lg:hidden">
           <button type="button" onClick={() => document.querySelector<HTMLFormElement>("#cart-checkout")?.requestSubmit()} className="flex min-h-12 w-full items-center justify-between rounded-xl bg-[#168447] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[.99]">
-            <span className="flex items-center gap-2"><Image src="/Whatsapp-3d.svg" alt="" width={20} height={20} unoptimized /> {otpSent ? "Verify & Continue" : "Continue to WhatsApp"}</span>
+            <span className="flex items-center gap-2"><Image src="/Whatsapp-3d.svg" alt="" width={20} height={20} unoptimized /> {passwordSent ? "Verify & Continue" : "Continue to WhatsApp"}</span>
             <span className="tabular-nums">Base {formatPrice(subtotal)}</span>
           </button>
         </div>
