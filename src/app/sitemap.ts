@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getStoreKits } from "@/lib/catalog";
 
+export const dynamic = "force-dynamic";
+
 const SITE_URL = "https://rashidmegamartv0-1.vercel.app";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
