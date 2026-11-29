@@ -18,7 +18,6 @@ export default function FloatingLanguageSwitcher() {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const current = options.find((option) => option.value === language) ?? options[0];
-  if (pathname.startsWith("/admin")) return null;
 
   useEffect(() => {
     if (!open) return;
@@ -35,6 +34,8 @@ export default function FloatingLanguageSwitcher() {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
+
+  if (pathname.startsWith("/admin")) return null;
 
   return (
     <div ref={rootRef} data-no-translate className="fixed left-2 top-[43%] z-[60] sm:left-3">
