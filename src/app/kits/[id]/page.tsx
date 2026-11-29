@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+export const dynamic = "force-dynamic";
+
   ArrowLeft,
   ArrowRight,
   Check,
