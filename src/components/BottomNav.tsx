@@ -12,6 +12,7 @@ import {
   Package,
   ShoppingCart,
   ShoppingBag,
+  CircleHelp,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useSiteLanguage, useSetSiteLanguage } from "@/components/LanguageProvider";
@@ -20,6 +21,7 @@ const navItems = [
   { label: "Home", href: "/", icon: House },
   { label: "Kits", href: "/kits", icon: Package },
   { label: "Orders", href: "/orders", icon: ShoppingBag },
+  { label: "More Help", href: "/more", icon: CircleHelp },
 ];
 
 function LanguageMenu({
@@ -227,7 +229,7 @@ export default function BottomNav() {
 
       {/* Mobile liquid-glass navigation */}
       <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[520px] px-3 pb-[calc(9px+env(safe-area-inset-bottom))] lg:hidden">
-        <div className="relative grid h-[76px] grid-cols-5 items-center rounded-[27px] border border-white/85 bg-[linear-gradient(145deg,rgba(255,255,255,0.88),rgba(255,254,250,0.64))] px-2 shadow-[0_16px_48px_rgba(48,37,31,0.16),inset_0_1px_0_rgba(255,255,255,0.98),inset_0_-1px_0_rgba(255,255,255,0.4)] backdrop-blur-[30px] backdrop-saturate-[185%]">
+        <div className="relative grid h-[76px] grid-cols-6 items-center rounded-[27px] border border-white/85 bg-[linear-gradient(145deg,rgba(255,255,255,0.88),rgba(255,254,250,0.64))] px-2 shadow-[0_16px_48px_rgba(48,37,31,0.16),inset_0_1px_0_rgba(255,255,255,0.98),inset_0_-1px_0_rgba(255,255,255,0.4)] backdrop-blur-[30px] backdrop-saturate-[185%]">
           {navItems.slice(0, 2).map(({ label, href, icon: Icon }) => (
             <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}
               className={"mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition-all duration-200 active:scale-90 " + (isActive(href) ? "text-[#315F35]" : "text-[#81796F]")}>
