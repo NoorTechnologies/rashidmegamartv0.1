@@ -130,6 +130,7 @@ export default function KitCard({ kit, eagerImage = false }: KitCardProps) {
               const parts = item.match(/^(.+?)\s*[-–]\s*(.+)$/);
               const name = parts ? parts[1].trim() : item;
               const quantity = parts ? parts[2].trim() : null;
+              const itemPrice = kit.itemDetails?.find((detail) => detail.name.trim().toLowerCase() === name.toLowerCase())?.unitPrice ?? null;
 
               return (
                 <div
@@ -143,9 +144,12 @@ export default function KitCard({ kit, eagerImage = false }: KitCardProps) {
                     <span className="block line-clamp-2 font-semibold">{displayCatalogue(name)}</span>
                     {quantity && (
                       <span className="mt-0.5 block font-bold text-[#806000]">
-                        {quantity ? displayCatalogue(quantity) : quantity}
+                        {quantity}
                       </span>
                     )}
+                    {itemPrice !== null ? (
+                      <span className="mt-0.5 block text-[9px] font-extrabold tabular-nums text-[#176B45]">₹{itemPrice.toLocaleString("en-IN")}</span>
+                    ) : null}
                   </span>
                 </div>
               );
