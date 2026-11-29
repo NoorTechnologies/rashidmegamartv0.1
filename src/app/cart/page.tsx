@@ -7,7 +7,6 @@ import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, Truck, ShieldCheck, Chevro
 
 import { useCart } from "@/context/CartContext";
 import type { GroceryKit } from "@/data/kits";
-import type { StoreProduct } from "@/lib/catalog";
 import { createCustomerOrder, getValidCustomerSession, type CustomerSession } from "@/lib/customer-orders";
 
 const WHATSAPP_NUMBER = "918962531603";
@@ -39,7 +38,6 @@ export default function CartPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authStatus, setAuthStatus] = useState<"checking" | "signed-in" | "signed-out">("checking");
   const [catalogKits, setCatalogKits] = useState<GroceryKit[]>([]);
-  const [catalogProducts, setCatalogProducts] = useState<StoreProduct[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [catalogError, setCatalogError] = useState("");
 
@@ -61,7 +59,6 @@ export default function CartPage() {
         if (!response.ok) throw new Error(payload.error || "Store catalogue could not be loaded.");
         if (active) {
           setCatalogKits(Array.isArray(payload.kits) ? payload.kits : []);
-          setCatalogProducts(Array.isArray(payload.products) ? payload.products : []);
         }
       })
       .catch((reason) => {
@@ -79,19 +76,16 @@ export default function CartPage() {
     () =>
       items.map((item) => {
         const kit = catalogKits.find((entry) => entry.id === item.id);
-        const product = item.catalogProductId
-          ? catalogProducts.find((entry) => entry.id === item.catalogProductId)
-          : undefined;
-        const unitPrice = kit?.price ?? product?.price ?? 0;
+        const unitPrice = kit?.price ?? 0;
         return {
           ...item,
-          name: product?.name ?? kit?.name ?? item.name,
+          name: kit?.name ?? item.name,
           unitPrice,
           lineTotal: unitPrice * item.quantity,
-          available: catalogLoaded && (item.catalogProductId ? Boolean(product?.is_available && (product.stock === null || product.stock > 0)) : Boolean(kit?.isAvailable)),
+          available: catalogLoaded && Boolean(kit?.isAvailable),
         };
       }),
-    [items, catalogKits, catalogProducts, catalogLoaded]
+    [items, catalogKits, catalogLoaded]
   );
 
   const subtotal = useMemo(
