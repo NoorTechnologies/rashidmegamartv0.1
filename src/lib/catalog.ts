@@ -98,7 +98,7 @@ async function getStoreKitData(): Promise<{ kits: GroceryKit[]; categories: Stor
       "kits?select=id,name,subtitle,category_id,image,price,old_price,discount,description,is_featured,is_available&is_available=eq.true&order=created_at.asc"
     ),
     readTable<DatabaseKitItem>(
-      "kit_items?select=kit_id,item_name,quantity,sort_order&order=sort_order.asc"
+      "kit_items?select=kit_id,item_name,quantity,unit_price,sort_order&order=sort_order.asc"
     ),
     readTable<DatabaseCategory>(
       "categories?select=id,name,image,description,href,sort_order&is_active=eq.true&order=sort_order.asc"
