@@ -38,9 +38,14 @@ export default async function HomePage() {
               <Image src="/hero.png" alt="Rashid Mega Mart grocery kits" fill priority sizes="(max-width: 640px) 100vw, 560px" className="object-contain drop-shadow-[0_12px_22px_rgba(0,0,0,0.12)]" />
             </div>
           </div>
-          <Link data-reveal-item href="/kits" className="rmm-button-primary mt-3 inline-flex min-h-12 w-full max-w-[320px] items-center justify-center gap-2 rounded-xl px-7 py-3 text-sm shadow-sm sm:mt-5 sm:w-auto">
-            Explore Grocery Kits <ArrowRight size={18} />
-          </Link>
+          <div data-reveal-item className="mt-3 flex w-full max-w-[520px] flex-col gap-2 min-[420px]:flex-row sm:mt-5">
+            <Link href="/kits" className="rmm-button-primary inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm shadow-sm">
+              Explore Grocery Kits <ArrowRight size={18} />
+            </Link>
+            <Link href="/shop" className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-[#D8CBB8] bg-white px-5 py-3 text-sm font-extrabold text-[#168447] shadow-sm transition hover:border-[#168447] hover:bg-[#F7FAF7]">
+              Shop Products <ShoppingBag size={17} />
+            </Link>
+          </div>
           <div data-reveal-item className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] font-semibold text-[#686868] sm:mt-5 sm:gap-x-5 sm:text-xs">
             <span className="flex items-center gap-2"><ShieldCheck size={16} className="text-[#168447]" /> Value-packed combos</span>
             <span className="flex items-center gap-2"><Truck size={16} className="text-[#168447]" /> Delivery on confirmation</span>
