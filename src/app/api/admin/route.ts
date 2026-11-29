@@ -39,17 +39,6 @@ export async function POST(req:NextRequest){
   if(!check.ok||(await check.json())!==true){await fetch(URL+"/auth/v1/logout",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token}}).catch(()=>undefined);return NextResponse.json({error:"This account is not authorized for the Admin Panel."},{status:403});}
   const res=NextResponse.json({ok:true});cookie(res,s);return res;
  }
- if(body.action==="send-code"){
-  const email=String(body.email||"").trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return NextResponse.json({error:"Enter a valid email address."},{status:400});
-  const r=await auth("otp",{email,create_user:false,should_create_user:false});if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});return NextResponse.json({ok:true});
- }
- if(body.action==="verify-code"){
-  const email=String(body.email||"").trim().toLowerCase(),token=String(body.token||"").trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^\d{6}$/.test(token))return NextResponse.json({error:"Enter a valid email and 6-digit code."},{status:400});
-  const r=await auth("verify",{email,token,type:"email"});if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});const p=await r.json();if(!p.access_token||!p.refresh_token||!p.user?.id)return NextResponse.json({error:"Email verification did not return a valid session."},{status:401});
-  const s:Session={access_token:p.access_token,refresh_token:p.refresh_token,expires_at:Math.floor(Date.now()/1000)+(p.expires_in||3600),user:p.user};
-  const check=await rest("rpc/is_current_admin",s,{method:"POST",body:"{}"});if(!check.ok||(await check.json())!==true){await fetch(URL+"/auth/v1/logout",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token}}).catch(()=>undefined);return NextResponse.json({error:"This email is not authorized for the Admin Panel."},{status:403});}
-  const res=NextResponse.json({ok:true});cookie(res,s);return res;
- }
  if(body.action==="logout"){const s=readSession(req);if(s)await fetch(URL+"/auth/v1/logout",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token}}).catch(()=>undefined);const res=NextResponse.json({ok:true});clear(res);return res;}
  const s=await authorized(req);if(!s){const res=NextResponse.json({error:"Admin authentication required."},{status:401});clear(res);return res;}
  if(body.action==="save-kit"){
