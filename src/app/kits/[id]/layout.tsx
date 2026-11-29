@@ -2,6 +2,8 @@
 import type { Metadata } from "next";
 import { getStoreKitById } from "@/lib/catalog";
 
+export const dynamic = "force-dynamic";
+
 interface KitLayoutProps {
   children: React.ReactNode;
   params: Promise<{ id: string }>;
