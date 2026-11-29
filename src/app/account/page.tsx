@@ -14,7 +14,6 @@ export default function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const next = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,6 +32,7 @@ export default function AccountPage() {
       } else {
         await signInWithPassword(email, password);
       }
+      const next = new URLSearchParams(window.location.search).get("next");
       window.location.assign(next?.startsWith("/") ? next : "/orders");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "We could not complete your request. Please try again.");
