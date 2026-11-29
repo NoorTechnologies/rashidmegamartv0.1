@@ -64,7 +64,7 @@ export default function CartPage() {
 
   const completeVerifiedOrder = async (session: CustomerSession) => {
     const cleanName = customerName.trim();
-    const cleanPhone = phone.replace(/\\D/g, "");
+    const cleanPhone = phone.replace(/\D/g, "");
     const cleanAddress = address.trim();
     const cleanInstructions = specialInstructions.trim();
     try {
@@ -93,8 +93,8 @@ export default function CartPage() {
           (index + 1) + ". " + (item.kitGroupName ? item.kitGroupName + " — " : "") + item.name,
           "   " + item.quantity + " × base kit price " + formatPrice(item.unitPrice) + " = " + formatPrice(item.lineTotal),
           contents.length ? "   Kit changes / extra items: " + contents.join(", ") : "",
-        ].filter(Boolean).join("\\n");
-      }).join("\\n\\n");
+        ].filter(Boolean).join("\n");
+      }).join("\n\n");
 
       const hasExtras = items.some((item) => (item.requestedItems?.length ?? 0) > 0);
       const message = [
@@ -119,7 +119,7 @@ export default function CartPage() {
         cleanInstructions ? "Note: " + cleanInstructions : "",
         "",
         "Please confirm availability, actual weights where applicable, delivery charges and final amount.",
-      ].filter(Boolean).join("\\n");
+      ].filter(Boolean).join("\n");
 
       if (message.length > 3500) {
         setFormError("Enquiry details are too long. Please reduce the extra items.");
@@ -136,12 +136,12 @@ export default function CartPage() {
 
   const validateCheckout = () => {
     const cleanName = customerName.trim();
-    const cleanPhone = phone.replace(/\\D/g, "");
+    const cleanPhone = phone.replace(/\D/g, "");
     if (cleanName.length < 2) {
       setFormError("Please enter your name.");
       return false;
     }
-    if (!/^[6-9]\\d{9}$/.test(cleanPhone)) {
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
       setFormError("Please enter a valid 10-digit mobile number.");
       return false;
     }
@@ -161,9 +161,9 @@ export default function CartPage() {
     setFormError("");
     if (!validateCheckout()) return;
 
-    const cleanPhone = phone.replace(/\\D/g, "");
+    const cleanPhone = phone.replace(/\D/g, "");
     const session = await getValidCustomerSession().catch(() => null);
-    const verifiedPhone = (session?.user.phone ?? "").replace(/\\D/g, "").slice(-10);
+    const verifiedPhone = (session?.user.phone ?? "").replace(/\D/g, "").slice(-10);
     if (session && verifiedPhone === cleanPhone) {
       await completeVerifiedOrder(session);
       return;
@@ -342,6 +342,13 @@ export default function CartPage() {
                 Mobile number *
                 <input required type="tel" inputMode="numeric" autoComplete="tel" pattern="[6-9][0-9]{9}" maxLength={10} value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile number" className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] px-3 text-sm outline-none focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10" />
               </label>
+              {otpSent ? (
+                <label className="block text-xs font-bold text-[#202124]">
+                  6-digit OTP *
+                  <input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="Enter OTP sent to your mobile" className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] px-3 text-sm tracking-[0.25em] outline-none focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10" />
+                  <button type="button" onClick={async () => { try { await requestPhoneOtp(phone); setFormError("A new OTP has been sent."); } catch (reason) { setFormError(reason instanceof Error ? reason.message : "Could not resend OTP."); } }} className="mt-2 text-[11px] font-bold text-[#168447] underline">Resend OTP</button>
+                </label>
+              ) : null}
               <label className="block text-xs font-bold text-[#202124]">
                 Payment preference
                 <select value={paymentPreference} onChange={(event) => setPaymentPreference(event.target.value as "cod" | "upi" | "confirm")} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] px-3 text-sm outline-none focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10">
@@ -360,8 +367,8 @@ export default function CartPage() {
                 <textarea maxLength={240} rows={2} value={specialInstructions} onChange={(event) => setSpecialInstructions(event.target.value)} placeholder="Any special instructions?" className="mt-1.5 w-full resize-y rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] px-3 py-2.5 text-sm outline-none focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10" />
               </label>
               {formError ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{formError}</p> : null}
-              <button type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#168447] px-4 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-[#106B38] active:scale-[0.99]">
-                <Image src="/Whatsapp-3d.svg" alt="" width={22} height={22} unoptimized /> Send Enquiry
+              <button type="submit" disabled={isSubmitting} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#168447] px-4 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-[#106B38] active:scale-[0.99] disabled:cursor-wait disabled:opacity-60">
+                <Image src="/Whatsapp-3d.svg" alt="" width={22} height={22} unoptimized /> {isSubmitting ? "Please wait..." : otpSent ? "Verify OTP & Send Order" : "Continue to WhatsApp"}
               </button>
               <p className="flex items-center justify-center gap-1.5 text-center text-[10px] leading-4 text-[#777064]"><ShieldCheck size={13} /> Details will be shared with the store.</p>
             </form>
@@ -370,7 +377,7 @@ export default function CartPage() {
 
         <div className="fixed inset-x-0 bottom-[calc(70px+env(safe-area-inset-bottom))] z-40 border-t border-[#E8DFD1] bg-white/98 px-3 py-2 shadow-[0_-8px_24px_rgba(40,30,20,0.08)] backdrop-blur-lg lg:hidden">
           <button type="button" onClick={() => document.querySelector<HTMLFormElement>("#cart-checkout")?.requestSubmit()} className="flex min-h-12 w-full items-center justify-between rounded-xl bg-[#168447] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[.99]">
-            <span className="flex items-center gap-2"><Image src="/Whatsapp-3d.svg" alt="" width={20} height={20} unoptimized /> Send Enquiry</span>
+            <span className="flex items-center gap-2"><Image src="/Whatsapp-3d.svg" alt="" width={20} height={20} unoptimized /> {otpSent ? "Verify & Continue" : "Continue to WhatsApp"}</span>
             <span className="tabular-nums">Base {formatPrice(subtotal)}</span>
           </button>
         </div>
