@@ -1,15 +1,15 @@
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
-const SESSION_KEY = "rmm-order-verification-session";
+const SESSION_KEY = "rmm-customer-auth-session";
 
 export type CustomerSession = {
   access_token: string;
   refresh_token: string;
   expires_at: number;
-  user: { id: string; phone?: string; user_metadata?: Record<string, unknown> };
+  user: { id: string; email?: string; phone?: string; user_metadata?: Record<string, unknown> };
 };
 
-type AuthResponse = {
+type AuthPayload = {
   access_token?: string;
   refresh_token?: string;
   expires_in?: number;
@@ -18,15 +18,53 @@ type AuthResponse = {
 
 function ensureConfig() {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
-    throw new Error("Order tracking is not configured. Please contact the store.");
+    throw new Error("Account service is not configured. Please contact the store.");
   }
 }
 
-function normalizePhone(phone: string) {
-  const digits = phone.replace(/\D/g, "");
-  const local = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
-  if (!/^[6-9]\d{9}$/.test(local)) throw new Error("Please enter a valid 10-digit Indian mobile number.");
-  return { local, international: "+91" + local };
+function saveSession(payload: AuthPayload): CustomerSession {
+  if (!payload.access_token || !payload.refresh_token || !payload.user?.id) {
+    throw new Error("Sign-in did not return a valid session. Please try again.");
+  }
+  const session: CustomerSession = {
+    access_token: payload.access_token,
+    refresh_token: payload.refresh_token,
+    expires_at: Math.floor(Date.now() / 1000) + (payload.expires_in ?? 3600),
+    user: payload.user,
+  };
+  window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  return session;
+}
+
+async function authRequest<T>(path: string, body: Record<string, unknown>): Promise<T> {
+  ensureConfig();
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(payload.msg ?? payload.message ?? payload.error_description ?? "Authentication failed. Please try again.");
+  }
+  return payload as T;
+}
+
+export async function signUpWithPassword(input: { email: string; password: string; fullName: string }) {
+  const payload = await authRequest<AuthPayload>("signup", {
+    email: input.email.trim().toLowerCase(),
+    password: input.password,
+    data: { full_name: input.fullName.trim() },
+  });
+  return payload.access_token ? saveSession(payload) : null;
+}
+
+export async function signInWithPassword(email: string, password: string) {
+  const payload = await authRequest<AuthPayload>("token?grant_type=password", {
+    email: email.trim().toLowerCase(),
+    password,
+  });
+  return saveSession(payload);
 }
 
 export function getCustomerSession(): CustomerSession | null {
@@ -34,62 +72,11 @@ export function getCustomerSession(): CustomerSession | null {
   try {
     const raw = window.localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
-    const value = JSON.parse(raw) as CustomerSession;
-    if (!value.access_token || !value.refresh_token || !value.user?.id) return null;
-    return value;
+    const session = JSON.parse(raw) as CustomerSession;
+    return session.access_token && session.refresh_token && session.user?.id ? session : null;
   } catch {
     return null;
   }
-}
-
-function saveSession(value: AuthResponse) {
-  if (!value.access_token || !value.refresh_token || !value.user?.id) {
-    throw new Error("Mobile verification did not complete. Please try again.");
-  }
-  const session: CustomerSession = {
-    access_token: value.access_token,
-    refresh_token: value.refresh_token,
-    expires_at: Math.floor(Date.now() / 1000) + (value.expires_in ?? 3600),
-    user: value.user,
-  };
-  window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  return session;
-}
-
-export async function requestPhoneOtp(phone: string) {
-  ensureConfig();
-  const normalized = normalizePhone(phone);
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
-    method: "POST",
-    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ phone: normalized.international, channel: "sms", create_user: true }),
-  });
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw new Error(body.msg ?? body.message ?? body.error_description ?? "OTP could not be sent. Please try again.");
-  }
-}
-
-export async function verifyPhoneOtp(phone: string, token: string) {
-  ensureConfig();
-  const normalized = normalizePhone(phone);
-  if (!/^\d{6}$/.test(token.trim())) throw new Error("Please enter the 6-digit OTP.");
-  const response = await fetch(`${SUPABASE_URL}/auth/v1/verify`, {
-    method: "POST",
-    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ phone: normalized.international, token: token.trim(), type: "sms" }),
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(body.msg ?? body.message ?? body.error_description ?? "OTP is incorrect or expired. Please try again.");
-  }
-  const session = saveSession(body as AuthResponse);
-  const verifiedPhone = (session.user.phone ?? "").replace(/\D/g, "").slice(-10);
-  if (verifiedPhone && verifiedPhone !== normalized.local) {
-    window.localStorage.removeItem(SESSION_KEY);
-    throw new Error("Verified mobile number does not match. Please try again.");
-  }
-  return session;
 }
 
 async function refreshCustomerSession() {
@@ -105,7 +92,7 @@ async function refreshCustomerSession() {
     window.localStorage.removeItem(SESSION_KEY);
     return null;
   }
-  return saveSession(await response.json() as AuthResponse);
+  return saveSession(await response.json() as AuthPayload);
 }
 
 export async function getValidCustomerSession() {
@@ -115,10 +102,21 @@ export async function getValidCustomerSession() {
   return refreshCustomerSession();
 }
 
+export async function signOutCustomer() {
+  const session = await getValidCustomerSession();
+  if (session) {
+    await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}` },
+    }).catch(() => undefined);
+  }
+  if (typeof window !== "undefined") window.localStorage.removeItem(SESSION_KEY);
+}
+
 export async function customerRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   ensureConfig();
   let session = await getValidCustomerSession();
-  if (!session) throw new Error("Please verify your mobile number to view orders.");
+  if (!session) throw new Error("Please sign in to view or place your orders.");
   const run = (token: string) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...init,
     headers: {
@@ -131,7 +129,7 @@ export async function customerRequest<T>(path: string, init: RequestInit = {}): 
   let response = await run(session.access_token);
   if (response.status === 401) {
     session = await refreshCustomerSession();
-    if (!session) throw new Error("Your verification expired. Please verify your mobile number again.");
+    if (!session) throw new Error("Your session expired. Please sign in again.");
     response = await run(session.access_token);
   }
   const body = await response.text();
@@ -140,7 +138,7 @@ export async function customerRequest<T>(path: string, init: RequestInit = {}): 
     try {
       const parsed = JSON.parse(body);
       message = parsed.message ?? parsed.details ?? message;
-    } catch { /* Keep safe fallback. */ }
+    } catch { /* Use the safe fallback. */ }
     throw new Error(message);
   }
   return (body ? JSON.parse(body) : null) as T;
