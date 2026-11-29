@@ -33,7 +33,8 @@ export default function AccountPage() {
         await signInWithPassword(email, password);
       }
       const next = new URLSearchParams(window.location.search).get("next");
-      window.location.assign(next?.startsWith("/") ? next : "/orders");
+      const safeNext = next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\\\") ? next : "/orders";
+      window.location.assign(safeNext);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "We could not complete your request. Please try again.");
     } finally {
