@@ -4,7 +4,7 @@ const URL=(process.env.NEXT_PUBLIC_SUPABASE_URL||"").replace(/\/$/,"");
 const KEY=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||"";
 const COOKIE="rmm-admin-session";
 type Session={access_token:string;refresh_token:string;expires_at:number;user:{id:string;email?:string}};
-type KitInput={id:string;name:string;subtitle?:string;category_id:string|null;image:string;price:number;old_price:number|null;discount:string|null;description:string;is_featured:boolean;is_available:boolean;items:Array<{item_name:string;quantity:string|null}>};
+type KitInput={id:string;name:string;subtitle?:string;category_id:string|null;image:string;price:number;old_price:number|null;discount:string|null;description:string;is_featured:boolean;is_available:boolean;items:Array<{item_name:string;quantity:string|null;unit_price:number|null}>};
 function readSession(req:NextRequest):Session|null{try{const raw=req.cookies.get(COOKIE)?.value;if(!raw)return null;const s=JSON.parse(Buffer.from(raw,"base64url").toString("utf8")) as Session;return s.access_token&&s.refresh_token?s:null;}catch{return null;}}
 function cookie(res:NextResponse,s:Session){res.cookies.set(COOKIE,Buffer.from(JSON.stringify(s)).toString("base64url"),{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/api/admin",maxAge:60*60});}
 function clear(res:NextResponse){res.cookies.set(COOKIE,"",{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/api/admin",maxAge:0});}
@@ -17,7 +17,7 @@ export async function GET(req:NextRequest){
  if(!URL||!KEY)return NextResponse.json({error:"Admin service is not configured."},{status:503});
  const s=await authorized(req);if(!s){const res=NextResponse.json({authenticated:false},{status:401});clear(res);return res;}
  if(req.nextUrl.searchParams.get("check")==="1"){const res=NextResponse.json({authenticated:true,email:s.user.email||""});cookie(res,s);return res;}
- const [kr,ir,or,cr]=await Promise.all([rest("kits?select=*&order=updated_at.desc",s),rest("kit_items?select=id,kit_id,item_name,quantity,sort_order&order=sort_order.asc",s),rest("customer_orders?select=id,customer_name,phone,delivery_address,subtotal,payment_preference,status,created_at,items&order=created_at.desc&limit=100",s),rest("categories?select=id,name,image,description,href,sort_order,is_active&order=sort_order.asc,name.asc",s)]);
+ const [kr,ir,or,cr]=await Promise.all([rest("kits?select=*&order=updated_at.desc",s),rest("kit_items?select=id,kit_id,item_name,quantity,unit_price,sort_order&order=sort_order.asc",s),rest("customer_orders?select=id,customer_name,phone,delivery_address,subtotal,payment_preference,status,created_at,items&order=created_at.desc&limit=100",s),rest("categories?select=id,name,image,description,href,sort_order,is_active&order=sort_order.asc,name.asc",s)]);
  for(const r of [kr,ir,or,cr])if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});
  const [kits,items,orders,categories]=await Promise.all([kr.json(),ir.json(),or.json(),cr.json()]);
  const res=NextResponse.json({authenticated:true,kits:kits.map((k:Record<string,unknown>)=>({...k,items:items.filter((i:Record<string,unknown>)=>i.kit_id===k.id)})),orders,categories});
@@ -46,7 +46,8 @@ export async function POST(req:NextRequest){
   const row={id:k.id,name:k.name.trim(),subtitle:k.subtitle||"",category_id:k.category_id||null,image:k.image||"",price:Number(k.price),old_price:k.old_price==null?null:Number(k.old_price),discount:k.discount||null,description:k.description||"",is_featured:!!k.is_featured,is_available:!!k.is_available,updated_at:new Date().toISOString()};
   let r=await rest("kits?on_conflict=id",s,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(row)});if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});
   r=await rest("kit_items?kit_id=eq."+encodeURIComponent(k.id),s,{method:"DELETE",headers:{Prefer:"return=minimal"}});if(!r.ok)return NextResponse.json({error:"Kit saved but its item list could not be replaced: "+await failMessage(r)},{status:r.status});
-  const items=(k.items||[]).filter(i=>i.item_name?.trim()).map((i,n)=>({kit_id:k.id,item_name:i.item_name.trim(),quantity:i.quantity?.trim()||null,sort_order:n+1}));
+  const items=(k.items||[]).filter(i=>i.item_name?.trim()).map((i,n)=>({kit_id:k.id,item_name:i.item_name.trim(),quantity:i.quantity?.trim()||null,unit_price:i.unit_price==null?null:Number(i.unit_price),sort_order:n+1}));
+  if(items.some((i)=>i.unit_price!==null&&(!Number.isFinite(i.unit_price)||i.unit_price<0)))return NextResponse.json({error:"Every item price must be zero or a positive amount."},{status:400});
   if(items.length){r=await rest("kit_items",s,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(items)});if(!r.ok)return NextResponse.json({error:"Kit saved but items could not be saved: "+await failMessage(r)},{status:r.status});}
   return NextResponse.json({ok:true});
  }
