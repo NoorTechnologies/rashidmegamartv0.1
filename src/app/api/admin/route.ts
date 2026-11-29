@@ -10,7 +10,7 @@ function cookie(res:NextResponse,s:Session){res.cookies.set(COOKIE,Buffer.from(J
 function clear(res:NextResponse){res.cookies.set(COOKIE,"",{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/api/admin",maxAge:0});}
 async function auth(path:string,body:Record<string,unknown>){return fetch(URL+"/auth/v1/"+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store"});}
 async function rest(path:string,s:Session,init:RequestInit={}){return fetch(URL+"/rest/v1/"+path,{...init,cache:"no-store",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json",...(init.headers||{})}});}
-async function authorized(req:NextRequest){let s=readSession(req);if(!s)return null;if(s.expires_at<=Math.floor(Date.now()/1000)+60)return null;
+async function authorized(req:NextRequest){const s=readSession(req);if(!s)return null;if(s.expires_at<=Math.floor(Date.now()/1000)+60)return null;
  const check=await rest("rpc/is_current_admin",s,{method:"POST",body:"{}"});if(!check.ok||(await check.json())!==true)return null;return s;}
 async function failMessage(r:Response){const p=await r.json().catch(()=>({}));return p.msg||p.message||p.error_description||"Request could not be completed.";}
 export async function GET(req:NextRequest){
@@ -25,7 +25,7 @@ export async function GET(req:NextRequest){
 }
 export async function POST(req:NextRequest){
  if(!URL||!KEY)return NextResponse.json({error:"Admin service is not configured."},{status:503});
- const body=await req.json().catch(()=>({})) as Record<string,any>;
+ const body=await req.json().catch(()=>({})) as Record<string,unknown>;
  if(body.action==="password-login"){
   const email=String(body.email||"").trim().toLowerCase();
   const password=String(body.password||"");
