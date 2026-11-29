@@ -10,7 +10,7 @@ import {
   ShoppingBag,
   Tag,
 } from "lucide-react";
-import { getKitById } from "@/data/kits";
+import { getStoreKitById } from "@/lib/catalog";
 import KitCustomizer from "@/components/KitCustomizer";
 import LocalizedKitCopy from "@/components/LocalizedKitCopy";
 
@@ -20,7 +20,7 @@ interface PageProps {
 
 export default async function KitDetailPage({ params }: PageProps) {
   const { id } = await params;
-  const kit = getKitById(id);
+  const kit = await getStoreKitById(id);
   if (!kit) notFound();
 
 
