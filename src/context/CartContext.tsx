@@ -1,7 +1,6 @@
 
 "use client";
 
-import { kits } from "@/data/kits";
 
 import {
   createContext,
@@ -101,23 +100,10 @@ function isValidCartItem(item: unknown): item is CartItem {
   );
 }
 
-function normalizeCartItem(item: CartItem): CartItem | null {
-  if (item.catalogProductId && item.kitGroupId && item.kitGroupName) return item;
-  const kit = kits.find((entry) => entry.id === item.id && entry.isAvailable);
-  if (!kit) return null;
-
-  return {
-    id: kit.id,
-    name: kit.name,
-    price: kit.price,
-    image: kit.image,
-    quantity: item.quantity,
-    brand: "Rashid Mega Mart",
-    packSize: "Grocery Kit",
-    ...(item.kitContents ? { kitContents: item.kitContents } : {}),
-    ...(item.requestedItems ? { requestedItems: item.requestedItems } : {}),
-    ...(item.isCustomized === true ? { isCustomized: true } : {}),
-  };
+function normalizeCartItem(item: CartItem): CartItem {
+  // The current catalogue is fetched from Supabase at runtime. Keep cart snapshots
+  // intact here; checkout validates every kit against that live catalogue.
+  return item;
 }
 
 function parseCart(raw: string | null): CartItem[] {
@@ -229,23 +215,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addToCart = useCallback(
     (product: Omit<CartItem, "quantity">) => {
-      const kit = kits.find((entry) => entry.id === product.id && entry.isAvailable);
-      if (!kit) return;
+      if (!product.id.trim() || !product.name.trim() || !Number.isFinite(product.price) || product.price < 0) return;
 
       updateCart((currentItems) => {
-        const existing = currentItems.find(
-          (item) => item.id === product.id
-        );
+        const existing = currentItems.find((item) => item.id === product.id);
+        // Quantity changes belong to the explicit + control.
+        if (existing || currentItems.length >= MAX_CART_ITEMS) return currentItems;
 
-        // Adding a kit that is already in the cart must not silently
-        // increase its quantity. Quantity changes belong to the explicit + control.
-        if (existing) {
-          return currentItems;
-        }
-
-        return currentItems.length >= MAX_CART_ITEMS
-          ? currentItems
-          : [...currentItems, { id: kit.id, name: kit.name, price: kit.price, image: kit.image, brand: "Rashid Mega Mart", packSize: "Grocery Kit", quantity: 1 }];
+        return [...currentItems, {
+          ...product,
+          brand: product.brand || "Rashid Mega Mart",
+          packSize: product.packSize || "Grocery Kit",
+          quantity: 1,
+        }];
       });
     },
     []
@@ -316,8 +298,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateKitCustomization = useCallback((id: string, kitContents: { name: string; quantity: string }[], requestedItems: { name: string; quantity: string }[]) => {
-    const kitExists = kits.some((kit) => kit.id === id && kit.isAvailable);
-    if (!kitExists || !isValidKitLines(kitContents) || !isValidKitLines(requestedItems, MAX_EXTRA_LINES) || kitContents.length + requestedItems.length > MAX_CUSTOMIZED_LINES) return;
+    if (!id.trim() || !isValidKitLines(kitContents) || !isValidKitLines(requestedItems, MAX_EXTRA_LINES) || kitContents.length + requestedItems.length > MAX_CUSTOMIZED_LINES) return;
 
     updateCart((currentItems) => currentItems.map((item) =>
       item.id === id ? { ...item, kitContents, requestedItems, isCustomized: true } : item
