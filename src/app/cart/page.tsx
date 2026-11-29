@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, Truck, ShieldCheck, ChevronDown } from "lucide-react";
 
 import { useCart } from "@/context/CartContext";
-import { kits } from "@/data/kits";
+import type { GroceryKit } from "@/data/kits";
 import { createCustomerOrder, getValidCustomerSession, type CustomerSession } from "@/lib/customer-orders";
 
 const WHATSAPP_NUMBER = "918962531603";
@@ -37,6 +37,9 @@ export default function CartPage() {
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authStatus, setAuthStatus] = useState<"checking" | "signed-in" | "signed-out">("checking");
+  const [catalogKits, setCatalogKits] = useState<GroceryKit[]>([]);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
+  const [catalogError, setCatalogError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -48,22 +51,39 @@ export default function CartPage() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    fetch("/api/catalog", { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Store catalogue could not be loaded.");
+        if (active) setCatalogKits(Array.isArray(payload.kits) ? payload.kits : []);
+      })
+      .catch((reason) => {
+        if (active) setCatalogError(reason instanceof Error ? reason.message : "Store catalogue could not be loaded.");
+      })
+      .finally(() => {
+        if (active) setCatalogLoaded(true);
+      });
+    return () => { active = false; };
+  }, []);
+
   // Always use the current catalogue price, not a stale price stored in localStorage.
   // This value updates immediately whenever cart quantity or contents change.
   const pricedItems = useMemo(
     () =>
       items.map((item) => {
-        const kit = kits.find((entry) => entry.id === item.id);
+        const kit = catalogKits.find((entry) => entry.id === item.id);
         const unitPrice = kit?.price ?? item.price;
         return {
           ...item,
           name: kit?.name ?? item.name,
           unitPrice,
           lineTotal: unitPrice * item.quantity,
-          available: item.catalogProductId ? true : Boolean(kit?.isAvailable),
+          available: item.catalogProductId ? true : catalogLoaded && Boolean(kit?.isAvailable),
         };
       }),
-    [items]
+    [items, catalogKits, catalogLoaded]
   );
 
   const subtotal = useMemo(
@@ -146,6 +166,10 @@ export default function CartPage() {
   const validateCheckout = (nameOverride?: string) => {
     const cleanName = (nameOverride ?? customerName).trim();
     const cleanPhone = phone.replace(/\D/g, "");
+    if (!catalogLoaded || catalogError) {
+      setFormError(catalogError || "Store catalogue is still loading. Please try again.");
+      return false;
+    }
     if (cleanName.length < 2) {
       setFormError("Please enter your name.");
       return false;
@@ -366,7 +390,7 @@ export default function CartPage() {
                 <textarea maxLength={240} rows={2} value={specialInstructions} onChange={(event) => setSpecialInstructions(event.target.value)} placeholder="Any special instructions?" className="mt-1.5 w-full resize-y rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] px-3 py-2.5 text-sm outline-none focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10" />
               </label>
               {formError ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{formError}</p> : null}
-              <button type="submit" disabled={isSubmitting} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#168447] px-4 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-[#106B38] active:scale-[0.99] disabled:cursor-wait disabled:opacity-60">
+              <button type="submit" disabled={isSubmitting || !catalogLoaded || !!catalogError} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#168447] px-4 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-[#106B38] active:scale-[0.99] disabled:cursor-wait disabled:opacity-60">
                 <Image src="/Whatsapp-3d.svg" alt="" width={22} height={22} unoptimized /> {isSubmitting ? "Please wait..." : "Continue to WhatsApp"}
               </button>
               <p className="flex items-center justify-center gap-1.5 text-center text-[10px] leading-4 text-[#777064]"><ShieldCheck size={13} /> Details will be shared with the store.</p>
@@ -381,7 +405,7 @@ export default function CartPage() {
               <span className="tabular-nums">Base {formatPrice(subtotal)}</span>
             </Link>
           ) : (
-            <button type="button" disabled={authStatus !== "signed-in"} onClick={() => document.querySelector<HTMLFormElement>("#cart-checkout")?.requestSubmit()} className="flex min-h-12 w-full items-center justify-between rounded-xl bg-[#168447] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[.99] disabled:opacity-60">
+            <button type="button" disabled={authStatus !== "signed-in" || !catalogLoaded || !!catalogError || isSubmitting} onClick={() => document.querySelector<HTMLFormElement>("#cart-checkout")?.requestSubmit()} className="flex min-h-12 w-full items-center justify-between rounded-xl bg-[#168447] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[.99] disabled:opacity-60">
               <span className="flex items-center gap-2"><Image src="/Whatsapp-3d.svg" alt="" width={20} height={20} unoptimized /> Continue to WhatsApp</span>
               <span className="tabular-nums">Base {formatPrice(subtotal)}</span>
             </button>
