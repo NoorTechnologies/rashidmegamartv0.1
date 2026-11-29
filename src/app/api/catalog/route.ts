@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
-import { getStoreCatalog } from "@/lib/catalog";
+import { getStoreKits } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const catalog = await getStoreCatalog();
-    return NextResponse.json(catalog, {
+    const kits = await getStoreKits();
+    return NextResponse.json({ kits }, {
       headers: { "Cache-Control": "no-store, max-age=0" },
     });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Store catalogue could not be loaded." },
+      { error: error instanceof Error ? error.message : "Grocery kits could not be loaded." },
       { status: 502 },
     );
   }
