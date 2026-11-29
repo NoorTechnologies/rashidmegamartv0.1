@@ -370,7 +370,7 @@ export default function CartPage() {
                 <Image src="/Whatsapp-3d.svg" alt="" width={22} height={22} unoptimized /> {isSubmitting ? "Please wait..." : "Continue to WhatsApp"}
               </button>
               <p className="flex items-center justify-center gap-1.5 text-center text-[10px] leading-4 text-[#777064]"><ShieldCheck size={13} /> Details will be shared with the store.</p>
-            </form>
+            </form>}
           </aside>
         </div>
 
