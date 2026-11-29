@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Search,
   Package,
@@ -12,18 +12,37 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import KitCard from "@/components/KitCard";
-import { kits as allKits } from "@/data/kits";
+import type { GroceryKit } from "@/data/kits";
 
 type SortOption = "featured" | "price-low" | "price-high" | "name";
 
 export default function KitsPage() {
-  const kits = allKits;
+  const [kits, setKits] = useState<GroceryKit[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "available" | "unavailable">("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [sortBy, setSortBy] = useState<SortOption>("featured");
   const [suggestion, setSuggestion] = useState("");
   const [suggestionName, setSuggestionName] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/catalog", { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Grocery kits could not be loaded.");
+        if (active) setKits(Array.isArray(payload.kits) ? payload.kits : []);
+      })
+      .catch((reason) => {
+        if (active) setCatalogError(reason instanceof Error ? reason.message : "Grocery kits could not be loaded.");
+      })
+      .finally(() => {
+        if (active) setCatalogLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   const filteredKits = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -181,7 +200,7 @@ export default function KitsPage() {
             </h2>
 
             <p className="mt-1 text-[10px] text-[#686868] sm:text-xs">
-              {filteredKits.length} of {kits.length} kits found
+              {catalogLoading ? "Loading live kits…" : `${filteredKits.length} of ${kits.length} kits found`}
             </p>
           </div>
 
@@ -274,7 +293,17 @@ export default function KitsPage() {
         </div>
 
         {/* KITS GRID */}
-        {filteredKits.length > 0 ? (
+        {catalogLoading ? (
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {Array.from({ length: 6 }, (_, index) => <div key={index} className="h-64 animate-pulse rounded-2xl border border-[#E8DFD1] bg-white" />)}
+          </div>
+        ) : catalogError ? (
+          <div role="alert" className="mt-6 rounded-2xl border border-red-100 bg-white px-5 py-8 text-center">
+            <p className="text-sm font-extrabold text-[#9B3B42]">Grocery kits are temporarily unavailable</p>
+            <p className="mt-2 text-xs leading-5 text-[#686868]">{catalogError}</p>
+            <button type="button" onClick={() => window.location.reload()} className="mt-4 min-h-10 rounded-xl bg-[#168447] px-5 text-xs font-bold text-white">Try again</button>
+          </div>
+        ) : filteredKits.length > 0 ? (
           <div data-reveal-group className="mt-3 grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:mt-5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-4">
             {filteredKits.map((kit, index) => (
               <div key={kit.id} data-reveal-item><KitCard kit={kit} eagerImage={index === 0} /></div>
@@ -285,22 +314,10 @@ export default function KitsPage() {
             <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#EAF3E9] text-[#168447]">
               <Package size={28} />
             </div>
-
-            <h3 className="mt-4 text-base font-extrabold text-[#202124] sm:text-lg">
-              No kits found
-            </h3>
-
-            <p className="mt-2 text-xs text-[#686868] sm:text-sm">
-              Try another search or change the filters.
-            </p>
-
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="rmm-button-primary mt-5 min-h-10 rounded-xl px-5 py-2.5 text-xs"
-            >
-              <RotateCcw size={13} />
-              Reset Filters
+            <h3 className="mt-4 text-base font-extrabold text-[#202124] sm:text-lg">No kits found</h3>
+            <p className="mt-2 text-xs text-[#686868] sm:text-sm">Try another search or change the filters.</p>
+            <button type="button" onClick={clearFilters} className="rmm-button-primary mt-5 min-h-10 rounded-xl px-5 py-2.5 text-xs">
+              <RotateCcw size={13} /> Reset Filters
             </button>
           </div>
         )}
