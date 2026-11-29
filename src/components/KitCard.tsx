@@ -144,7 +144,7 @@ export default function KitCard({ kit, eagerImage = false }: KitCardProps) {
                     <span className="block line-clamp-2 font-semibold">{displayCatalogue(name)}</span>
                     {quantity && (
                       <span className="mt-0.5 block font-bold text-[#806000]">
-                        {quantity}
+                        {displayCatalogue(quantity)}
                       </span>
                     )}
                     {itemPrice !== null ? (
