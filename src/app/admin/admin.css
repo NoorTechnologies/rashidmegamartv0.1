@@ -240,3 +240,12 @@
 .admin-login-back:hover{color:#176b45}
 .admin-login-copyright{margin:20px 0 0;color:#a2aca4;font-size:8px;font-weight:850;letter-spacing:.17em}
 .admin-login-copyright span{padding:0 5px;color:#c1c9c2}
+
+
+.admin-category-tools{display:flex;align-items:center;gap:9px}
+.admin-category-tools>span{border-radius:20px;background:#edf5ef;padding:7px 10px;color:#40724d;font-size:9px;font-weight:900}
+.admin-category-tools .admin-primary-button{min-height:36px;padding:0 11px;font-size:9px}
+.admin-category-edit{display:grid;width:31px;height:31px;flex:0 0 31px;place-items:center;border:1px solid #e5ebe5;border-radius:8px;background:#fff;color:#6a7f6e}
+.admin-category-edit:hover{border-color:#c9ddcc;background:#f6faf6;color:#176b45}
+.admin-category-full{grid-column:1/-1}
+@media(max-width:700px){.admin-categories-intro{flex-wrap:wrap}.admin-category-tools{width:100%;justify-content:space-between}.admin-category-tools .admin-primary-button{margin-left:auto}.admin-category-full{grid-column:1/-1}}
