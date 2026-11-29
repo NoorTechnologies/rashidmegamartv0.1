@@ -149,6 +149,7 @@ export default function KitsPage() {
                 alt="Rashid Mega Mart grocery shopping"
                 fill
                 priority
+                loading="eager"
                 sizes="(max-width: 640px) 100vw, 480px"
                 className="object-contain"
               />
