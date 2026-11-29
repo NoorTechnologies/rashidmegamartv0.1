@@ -3,9 +3,10 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck, Truck, Package, Wallet, ClipboardList } from "lucide-react";
 import Footer from "@/components/Footer";
 import FeaturedKitsCarousel from "@/components/FeaturedKitsCarousel";
-import { kits } from "@/data/kits";
+import { getStoreKits } from "@/lib/catalog";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const kits = await getStoreKits();
   const availableKits = kits.filter((kit) => kit.isAvailable);
   const featuredKits = availableKits.filter((kit) => kit.isFeatured).slice(0, 4);
   const displayKits = featuredKits.length ? featuredKits : availableKits.slice(0, 4);
