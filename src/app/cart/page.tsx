@@ -82,7 +82,7 @@ export default function CartPage() {
         const product = item.catalogProductId
           ? catalogProducts.find((entry) => entry.id === item.catalogProductId)
           : undefined;
-        const unitPrice = kit?.price ?? product?.price ?? item.price;
+        const unitPrice = kit?.price ?? product?.price ?? 0;
         return {
           ...item,
           name: product?.name ?? kit?.name ?? item.name,
