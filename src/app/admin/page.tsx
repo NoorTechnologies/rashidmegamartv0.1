@@ -1,3 +1,4 @@
+import "./admin.css";
 "use client";
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from "react";
 import Image from "next/image";
