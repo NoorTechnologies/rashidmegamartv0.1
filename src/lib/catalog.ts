@@ -20,6 +20,7 @@ type DatabaseKitItem = {
   kit_id: string;
   item_name: string;
   quantity: string | null;
+  unit_price: number | string | null;
   sort_order: number;
 };
 type DatabaseCategory = {
@@ -125,6 +126,11 @@ async function getStoreKitData(): Promise<{ kits: GroceryKit[]; categories: Stor
     items: (itemsByKit.get(kit.id) ?? []).map((item) =>
       item.quantity ? item.item_name + " - " + item.quantity : item.item_name
     ),
+    itemDetails: (itemsByKit.get(kit.id) ?? []).map((item) => ({
+      name: item.item_name,
+      quantity: item.quantity,
+      unitPrice: item.unit_price === null ? null : Number(item.unit_price),
+    })),
     description: kit.description || "",
     isFeatured: Boolean(kit.is_featured),
     isAvailable: Boolean(kit.is_available),
