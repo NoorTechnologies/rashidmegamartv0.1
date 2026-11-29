@@ -53,7 +53,7 @@ export default function AccountPage() {
       if (session?.user.id) {
         try {
           const result = await customerRequest<CustomerOrder[]>(
-            "customer_orders?select=id,items,subtotal,status,created_at&order=created_at.desc&limit=3"
+            `customer_orders?select=id,items,subtotal,status,created_at&user_id=eq.${encodeURIComponent(session.user.id)}&order=created_at.desc&limit=50`
           );
           if (active) setOrders(result);
         } catch {
