@@ -7,7 +7,7 @@ import {
   LayoutDashboard, ShoppingBag, Package, Tags, LogOut, Plus, Search,
   Pencil, Trash2, X, Save, RefreshCw, ShieldCheck, Menu, Clock3,
   CheckCircle2, Truck, PackageCheck, MapPin, Phone, CreditCard,
-  AlertCircle, ChevronRight, Eye, CalendarDays, Boxes
+  AlertCircle, ChevronRight, Eye, Boxes
 } from "lucide-react";
 
 type Tab = "overview" | "orders" | "kits" | "categories";
