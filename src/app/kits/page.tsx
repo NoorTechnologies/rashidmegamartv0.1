@@ -21,7 +21,6 @@ export default function KitsPage() {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "available" | "unavailable">("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [sortBy, setSortBy] = useState<SortOption>("featured");
   const [suggestion, setSuggestion] = useState("");
@@ -61,13 +60,8 @@ export default function KitsPage() {
       const matchesSearch =
         !query || searchableContent.includes(query);
 
-      const matchesAvailability =
-        filter === "all" ||
-        (filter === "available" && kit.isAvailable) ||
-        (filter === "unavailable" && !kit.isAvailable);
       const matchesCategory = categoryFilter === "all" || kit.category === categoryFilter;
-
-      return matchesSearch && matchesAvailability && matchesCategory;
+      return matchesSearch && matchesCategory;
     });
 
     return [...result].sort((a, b) => {
@@ -97,18 +91,16 @@ export default function KitsPage() {
         }
       }
     });
-  }, [kits, search, filter, categoryFilter, sortBy]);
+  }, [kits, search, categoryFilter, sortBy]);
 
   const clearFilters = () => {
     setSearch("");
-    setFilter("all");
     setCategoryFilter("all");
     setSortBy("featured");
   };
 
   const hasActiveFilters =
     search.trim() !== "" ||
-    filter !== "all" ||
     categoryFilter !== "all" ||
     sortBy !== "featured";
 
@@ -229,36 +221,7 @@ export default function KitsPage() {
           </div>
         </div>
 
-        {/* AVAILABILITY FILTERS */}
-        <div className="mt-4 sm:mt-6">
-          <p className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-[#686868] sm:text-xs">
-            Availability
-          </p>
 
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { value: "all", label: "All Kits" },
-                { value: "available", label: "In Stock" },
-                { value: "unavailable", label: "Out of Stock" },
-              ] as const
-            ).map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setFilter(option.value)}
-                aria-pressed={filter === option.value}
-                className={`min-h-10 shrink-0 rounded-full border px-4 py-2 text-[11px] font-extrabold transition active:scale-95 sm:px-4 sm:text-xs ${
-                  filter === option.value
-                    ? "border-[#106B38] bg-gradient-to-r from-[#168447] to-[#106B38] text-white shadow-[0_4px_14px_rgba(143,18,53,0.22)]"
-                    : "border-[#F1EBDD] bg-white text-[#686868] hover:border-[#800020] hover:bg-[#F1EBDD]"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </div>
 
         {/* SORT AND RESULT COUNT */}
         <div className="mt-4 flex items-center justify-between gap-2 border-y border-[#F1EBDD] py-3 sm:mt-5">
