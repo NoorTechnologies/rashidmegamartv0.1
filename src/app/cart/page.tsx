@@ -37,6 +37,7 @@ export default function CartPage() {
   const [formError, setFormError] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
+  const [otpNotice, setOtpNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Always use the current catalogue price, not a stale price stored in localStorage.
@@ -173,6 +174,7 @@ export default function CartPage() {
       setIsSubmitting(true);
       await requestPhoneOtp(cleanPhone);
       setOtpSent(true);
+      setOtpNotice("OTP sent to your mobile. Enter it below to save the order.");
       setFormError("");
     } catch (reason) {
       setFormError(reason instanceof Error ? reason.message : "OTP could not be sent. Please try again.");
@@ -184,6 +186,7 @@ export default function CartPage() {
   const handleVerifyCheckoutOtp = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError("");
+    setOtpNotice("");
     if (!validateCheckout()) return;
     try {
       setIsSubmitting(true);
@@ -340,14 +343,18 @@ export default function CartPage() {
               </label>
               <label className="block text-xs font-bold text-[#202124]">
                 Mobile number *
-                <input required type="tel" inputMode="numeric" autoComplete="tel" pattern="[6-9][0-9]{9}" maxLength={10} value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile number" className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] px-3 text-sm outline-none focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10" />
+                <input required type="tel" inputMode="numeric" autoComplete="tel" pattern="[6-9][0-9]{9}" maxLength={10} disabled={otpSent} value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile number" className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] px-3 text-sm outline-none focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10" />
               </label>
               {otpSent ? (
+                <>
+                <p className="rounded-lg bg-[#EAF3E6] px-3 py-2 text-xs font-medium text-[#315F35]">{otpNotice}</p>
+                <button type="button" onClick={() => { setOtpSent(false); setOtp(""); setOtpNotice(""); setFormError(""); }} className="text-[11px] font-bold text-[#168447] underline">Change mobile number</button>
                 <label className="block text-xs font-bold text-[#202124]">
                   6-digit OTP *
                   <input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="Enter OTP sent to your mobile" className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] px-3 text-sm tracking-[0.25em] outline-none focus:border-[#168447] focus:ring-2 focus:ring-[#168447]/10" />
                   <button type="button" onClick={async () => { try { await requestPhoneOtp(phone); setFormError("A new OTP has been sent."); } catch (reason) { setFormError(reason instanceof Error ? reason.message : "Could not resend OTP."); } }} className="mt-2 text-[11px] font-bold text-[#168447] underline">Resend OTP</button>
                 </label>
+                </>
               ) : null}
               <label className="block text-xs font-bold text-[#202124]">
                 Payment preference
