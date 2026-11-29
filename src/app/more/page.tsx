@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { MessageCircle, RotateCcw, Truck, UserRound, Store, ShoppingBag } from "lucide-react";
+import { MessageCircle, RotateCcw, Truck, UserRound, ShoppingBag } from "lucide-react";
 import { ArrowRight, FileText, ShieldCheck } from "lucide-react";
 
 const links = [
   { title: "My Orders", description: "Track your orders and view order history.", href: "/orders", icon: ShoppingBag },
-  { title: "Shop Products", description: "Browse everyday grocery products and add them to your cart.", href: "/shop", icon: Store },
   { title: "My Account", description: "Manage your account and sign in or create an account.", href: "/account", icon: UserRound },
   { title: "Contact on WhatsApp", description: "Chat with Rashid Mega Mart for help and orders.", href: "https://wa.me/918962531603", icon: MessageCircle },
   { title: "Returns & Refunds", description: "What to do if an item is damaged, incorrect, or missing.", href: "/returns-refunds", icon: RotateCcw },
