@@ -293,7 +293,7 @@ export default function AdminPage() {
                 <p>Track incoming orders, manage grocery kits and keep your catalogue organized.</p>
               </section>
               <section className="admin-stat-grid">
-                <StatCard label="Total orders" value={orders.length} note="Recent orders in this panel" icon={ShoppingBag} tone="green"/>
+                <StatCard label="Recent orders" value={orders.length} note="Latest 100 orders from the store" icon={ShoppingBag} tone="green"/>
                 <StatCard label="Need confirmation" value={pendingCount} note="Waiting for your approval" icon={Clock3} tone="amber"/>
                 <StatCard label="In progress" value={confirmedCount} note="Confirmed or being delivered" icon={Truck} tone="blue"/>
                 <StatCard label="Active kits" value={activeKits + " / " + kits.length} note="Available on the storefront" icon={Boxes} tone="violet"/>
