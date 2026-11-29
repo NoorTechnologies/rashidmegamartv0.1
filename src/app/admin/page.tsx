@@ -12,7 +12,7 @@ import {
 
 type Tab = "overview" | "orders" | "kits" | "categories";
 type OrderStatus = "pending_confirmation" | "confirmed" | "preparing" | "out_for_delivery" | "delivered" | "cancelled";
-type Item = { id?: number; item_name: string; quantity: string | null; sort_order: number; kit_id?: string };
+type Item = { id?: number; item_name: string; quantity: string | null; unit_price: number | null; sort_order: number; kit_id?: string };
 type Kit = {
   id: string; name: string; subtitle: string; category_id: string | null;
   image: string; price: number; old_price: number | null; discount: string | null;
@@ -143,11 +143,12 @@ export default function AdminPage() {
       if (!Number.isFinite(price) || price < 0) throw new Error("Enter a valid kit price.");
       if (oldPrice !== null && (!Number.isFinite(oldPrice) || oldPrice < 0)) throw new Error("Enter a valid old price.");
       if (edit.items.filter((item) => item.item_name.trim()).length > 80) throw new Error("A kit can contain up to 80 items.");
+      if (edit.items.some((item) => item.item_name.trim() && item.unit_price !== null && (!Number.isFinite(Number(item.unit_price)) || Number(item.unit_price) < 0))) throw new Error("Enter a valid price for every kit item.");
       await adminPost({
         action: "save-kit",
         kit: {
           ...edit, id, name, price, old_price: oldPrice,
-          items: edit.items.map((item) => ({ ...item, item_name: item.item_name.trim() })),
+          items: edit.items.filter((item) => item.item_name.trim()).map((item) => ({ ...item, item_name: item.item_name.trim(), unit_price: item.unit_price === null ? null : Number(item.unit_price) })),
           category_id: edit.category_id || null,
         },
       });
@@ -378,25 +379,67 @@ function EmptyState({icon:Icon,title,description}:{icon:typeof ShoppingBag;title
 
 function KitEditor({kit,categories,saving,onChange,onClose,onSubmit,existing}:{kit:Kit;categories:Category[];saving:boolean;onChange:(kit:Kit)=>void;onClose:()=>void;onSubmit:(event:FormEvent<HTMLFormElement>)=>void;existing:boolean}) {
   const patch = (values:Partial<Kit>) => onChange({...kit,...values});
-  return <div className="admin-modal-backdrop" onMouseDown={(event) => {if(event.target === event.currentTarget) onClose();}}>
+  const validItems = kit.items.filter((item) => item.item_name.trim());
+  const pricedItems = validItems.filter((item) => item.unit_price !== null && Number.isFinite(Number(item.unit_price)));
+  const itemsValue = pricedItems.reduce((sum,item) => sum + Number(item.unit_price || 0),0);
+  const allItemsPriced = validItems.length > 0 && pricedItems.length === validItems.length;
+  const savings = allItemsPriced ? itemsValue - Number(kit.price || 0) : null;
+
+  return <div className="admin-modal-backdrop" onMouseDown={(event) => {if(event.target === event.currentTarget && !saving) onClose();}}>
     <form className="admin-kit-modal" onSubmit={onSubmit}>
-      <header><div><span>CATALOGUE MANAGEMENT</span><h2>{existing ? "Edit grocery kit" : "Create a grocery kit"}</h2><p>Keep the customer-facing kit information accurate.</p></div><button type="button" onClick={onClose} aria-label="Close editor"><X size={19}/></button></header>
-      <div className="admin-form-grid">
-        <label>Kit ID<input required disabled={existing} value={kit.id} onChange={(event) => patch({id:event.target.value})} placeholder="family-grocery-kit"/></label>
-        <label>Kit name<input required maxLength={100} value={kit.name} onChange={(event) => patch({name:event.target.value})} placeholder="Family Grocery Kit"/></label>
-        <label>Subtitle<input maxLength={140} value={kit.subtitle} onChange={(event) => patch({subtitle:event.target.value})} placeholder="Monthly essentials"/></label>
-        <label>Category<select value={kit.category_id || ""} onChange={(event) => patch({category_id:event.target.value || null})}><option value="">No category</option>{categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
-        <label>Price (₹)<input required type="number" min="0" step="1" value={kit.price} onChange={(event) => patch({price:Number(event.target.value)})}/></label>
-        <label>Old price (₹)<input type="number" min="0" step="1" value={kit.old_price ?? ""} onChange={(event) => patch({old_price:event.target.value === "" ? null : Number(event.target.value)})} placeholder="Optional"/></label>
-        <label>Discount label<input maxLength={40} value={kit.discount || ""} onChange={(event) => patch({discount:event.target.value})} placeholder="10% OFF"/></label>
-        <label>Image path<input value={kit.image} onChange={(event) => patch({image:event.target.value})} placeholder="/images/kits/family.webp"/></label>
-      </div>
-      <label className="admin-form-full">Description<textarea rows={3} maxLength={500} value={kit.description} onChange={(event) => patch({description:event.target.value})} placeholder="Describe what's included in this kit…"/></label>
-      <section className="admin-kit-items-editor"><div className="admin-kit-items-heading"><div><strong>What&apos;s inside</strong><small>Add the items customers receive in this kit.</small></div><button type="button" onClick={() => patch({items:[...kit.items,{item_name:"",quantity:"",sort_order:kit.items.length+1}]})}><Plus size={14}/> Add item</button></div>
-        {kit.items.length ? kit.items.map((item,index) => <div className="admin-kit-item-input" key={item.id ?? index}><span>{String(index+1).padStart(2,"0")}</span><input aria-label={"Kit item " + (index+1)} value={item.item_name} maxLength={120} onChange={(event) => patch({items:kit.items.map((current,currentIndex) => currentIndex === index ? {...current,item_name:event.target.value} : current)})} placeholder="Item name"/><input aria-label={"Quantity for item " + (index+1)} value={item.quantity || ""} maxLength={60} onChange={(event) => patch({items:kit.items.map((current,currentIndex) => currentIndex === index ? {...current,quantity:event.target.value} : current)})} placeholder="Quantity"/><button type="button" aria-label="Remove item" onClick={() => patch({items:kit.items.filter((_,currentIndex) => currentIndex !== index)})}><Trash2 size={15}/></button></div>) : <p className="admin-no-kit-items">No items added yet.</p>}
+      <header className="admin-editor-header">
+        <div><span>CATALOGUE MANAGEMENT / GROCERY KITS</span><h2>{existing ? "Edit grocery kit" : "Create a grocery kit"}</h2><p>Kit details, item quantities and prices — all in one place.</p></div>
+        <button type="button" onClick={onClose} disabled={saving} aria-label="Close editor"><X size={19}/></button>
+      </header>
+
+      <section className="admin-editor-section">
+        <div className="admin-editor-section-title"><span>01</span><div><strong>Kit information</strong><small>Customer ko storefront par ye details dikhengi.</small></div></div>
+        <div className="admin-form-grid">
+          <label>Kit ID<input required disabled={existing} maxLength={80} value={kit.id} onChange={(event) => patch({id:event.target.value})} placeholder="family-grocery-kit"/></label>
+          <label>Kit name<input required maxLength={100} value={kit.name} onChange={(event) => patch({name:event.target.value})} placeholder="Family Grocery Kit"/></label>
+          <label>Subtitle<input maxLength={140} value={kit.subtitle} onChange={(event) => patch({subtitle:event.target.value})} placeholder="Monthly household essentials"/></label>
+          <label>Category<select value={kit.category_id || ""} onChange={(event) => patch({category_id:event.target.value || null})}><option value="">No category</option>{categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
+          <label>Kit selling price (₹)<input required type="number" min="0" step="0.01" value={kit.price} onChange={(event) => patch({price:Number(event.target.value)})}/><small className="admin-field-hint">Customer se kit ka final base price.</small></label>
+          <label>Original / MRP (₹)<input type="number" min="0" step="0.01" value={kit.old_price ?? ""} onChange={(event) => patch({old_price:event.target.value === "" ? null : Number(event.target.value)})} placeholder="Optional"/></label>
+          <label>Offer label<input maxLength={40} value={kit.discount || ""} onChange={(event) => patch({discount:event.target.value})} placeholder="₹100 OFF / 10% OFF"/></label>
+          <label>Kit image path<input maxLength={500} value={kit.image} onChange={(event) => patch({image:event.target.value})} placeholder="/images/kits/family.webp"/></label>
+        </div>
+        <label className="admin-form-full">Kit description<textarea rows={3} maxLength={500} value={kit.description} onChange={(event) => patch({description:event.target.value})} placeholder="Kit mein kya hai aur ye kis customer ke liye useful hai…"/></label>
       </section>
-      <div className="admin-form-options"><label><input type="checkbox" checked={kit.is_available} onChange={(event) => patch({is_available:event.target.checked})}/> Visible in store</label><label><input type="checkbox" checked={kit.is_featured} onChange={(event) => patch({is_featured:event.target.checked})}/> Feature on homepage</label></div>
-      <footer><button type="button" className="admin-secondary-button" onClick={onClose}>Cancel</button><button type="submit" className="admin-primary-button" disabled={saving}><Save size={16}/>{saving ? "Saving…" : "Save kit"}</button></footer>
+
+      <section className="admin-kit-items-editor admin-editor-section">
+        <div className="admin-kit-items-heading">
+          <div><div className="admin-editor-section-title compact"><span>02</span><div><strong>Kit ke andar ke products</strong><small>Har row mein item name, included quantity aur us item ki price bharein.</small></div></div></div>
+          <button type="button" onClick={() => patch({items:[...kit.items,{item_name:"",quantity:"",unit_price:null,sort_order:kit.items.length+1}]})}><Plus size={14}/> Add item</button>
+        </div>
+
+        <div className="admin-item-columns"><span>ITEM NAME</span><span>QUANTITY</span><span>ITEM PRICE (₹)</span><span/></div>
+        {kit.items.length ? kit.items.map((item,index) => <div className="admin-kit-item-input" key={item.id ?? index}>
+          <span className="admin-item-index">{String(index+1).padStart(2,"0")}</span>
+          <input aria-label={"Item name " + (index+1)} required value={item.item_name} maxLength={120} onChange={(event) => patch({items:kit.items.map((current,currentIndex) => currentIndex === index ? {...current,item_name:event.target.value} : current)})} placeholder="e.g. Aashirvaad Atta"/>
+          <input aria-label={"Quantity for item " + (index+1)} required value={item.quantity || ""} maxLength={60} onChange={(event) => patch({items:kit.items.map((current,currentIndex) => currentIndex === index ? {...current,quantity:event.target.value} : current)})} placeholder="e.g. 5 kg"/>
+          <input aria-label={"Price for item " + (index+1)} type="number" min="0" step="0.01" value={item.unit_price ?? ""} onChange={(event) => patch({items:kit.items.map((current,currentIndex) => currentIndex === index ? {...current,unit_price:event.target.value === "" ? null : Number(event.target.value)} : current)})} placeholder="0.00"/>
+          <button type="button" aria-label={"Remove item " + (index+1)} onClick={() => patch({items:kit.items.filter((_,currentIndex) => currentIndex !== index)})}><Trash2 size={15}/></button>
+        </div>) : <div className="admin-no-kit-items"><Package size={19}/><span>No items added. Add the products included in this kit.</span></div>}
+
+        <div className="admin-items-value-summary">
+          <div><span>Items with price</span><strong>{pricedItems.length} / {validItems.length}</strong></div>
+          <div><span>Entered items value</span><strong>{money(itemsValue)}</strong></div>
+          <div><span>Customer kit price</span><strong>{money(Number(kit.price || 0))}</strong></div>
+          <div className="difference"><span>{allItemsPriced && savings !== null && savings >= 0 ? "Customer saving (vs item total)" : "Difference / saving"}</span><strong>{allItemsPriced && savings !== null ? (savings >= 0 ? money(savings) : "Kit price is " + money(Math.abs(savings)) + " higher") : "Add all item prices"}</strong></div>
+        </div>
+        <p className="admin-editor-note">Item price is the value of that included pack/line, while Kit selling price is the actual kit price charged to the customer. Item prices are optional for existing records.</p>
+      </section>
+
+      <section className="admin-editor-section admin-editor-publication">
+        <div className="admin-editor-section-title"><span>03</span><div><strong>Storefront visibility</strong><small>Control where this kit appears on the customer website.</small></div></div>
+        <div className="admin-form-options">
+          <label><input type="checkbox" checked={kit.is_available} onChange={(event) => patch({is_available:event.target.checked})}/> <span><b>Publish kit</b><small>Visible on the Kits page and available to add to cart.</small></span></label>
+          <label><input type="checkbox" checked={kit.is_featured} onChange={(event) => patch({is_featured:event.target.checked})}/> <span><b>Feature on home</b><small>Show this kit in the homepage featured section.</small></span></label>
+        </div>
+      </section>
+
+      <footer className="admin-editor-footer"><div><strong>{validItems.length} items</strong><small> · {money(Number(kit.price || 0))} kit price</small></div><div><button type="button" className="admin-secondary-button" onClick={onClose} disabled={saving}>Cancel</button><button type="submit" className="admin-primary-button" disabled={saving}><Save size={16}/>{saving ? "Saving…" : "Save kit changes"}</button></div></footer>
     </form>
   </div>;
 }
