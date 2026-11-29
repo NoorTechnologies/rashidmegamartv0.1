@@ -23,7 +23,7 @@ type Order = {
   id: string; customer_name: string; phone: string; delivery_address: Record<string, string>;
   subtotal: number; payment_preference: string; status: OrderStatus; created_at: string; items: OrderItem[];
 };
-type Category = { id: string; name: string; is_active: boolean };
+type Category = { id: string; name: string; image: string; description: string; href: string; sort_order: number; is_active: boolean };
 
 const STATUS: Record<OrderStatus, { label: string; short: string; className: string }> = {
   pending_confirmation: { label: "Waiting for confirmation", short: "Pending", className: "pending" },
@@ -36,6 +36,7 @@ const STATUS: Record<OrderStatus, { label: string; short: string; className: str
 const STATUS_FLOW: OrderStatus[] = ["pending_confirmation", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"];
 const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value || 0));
 const dateTime = (value: string) => new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+const blankCategory = (): Category => ({ id: "", name: "", image: "", description: "", href: "", sort_order: 0, is_active: true });
 const blankKit = (): Kit => ({
   id: "", name: "", subtitle: "", category_id: null, image: "/hero.png",
   price: 0, old_price: null, discount: "", description: "",
@@ -68,9 +69,11 @@ export default function AdminPage() {
   const [orderSearch, setOrderSearch] = useState("");
   const [orderFilter, setOrderFilter] = useState<"all" | OrderStatus>("all");
   const [edit, setEdit] = useState<Kit | null>(null);
+  const [categoryEdit, setCategoryEdit] = useState<Category | null>(null);
   const [saving, setSaving] = useState(false);
   const [busyOrder, setBusyOrder] = useState("");
   const [busyCategory, setBusyCategory] = useState("");
+  const [savingCategory, setSavingCategory] = useState(false);
 
   const load = useCallback(async () => {
     const response = await fetch("/api/admin", { cache: "no-store" });
@@ -174,6 +177,23 @@ export default function AdminPage() {
       setNotice("Order #" + order.id.slice(0, 8).toUpperCase() + " updated.");
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Order status could not be updated."); }
     finally { setBusyOrder(""); }
+  }
+
+  async function saveCategory(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!categoryEdit) return;
+    setSavingCategory(true); setError(""); setNotice("");
+    try {
+      const id = categoryEdit.id.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
+      const name = categoryEdit.name.trim();
+      if (!id || !name) throw new Error("Category ID and name are required.");
+      await adminPost({ action: "save-category", category: { ...categoryEdit, id, name, href: categoryEdit.href.trim() || "/shop?category=" + encodeURIComponent(id) } });
+      setCategoryEdit(null);
+      await load();
+      setNotice(name + " category saved.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Category could not be saved.");
+    } finally { setSavingCategory(false); }
   }
 
   async function toggleCategory(category: Category) {
@@ -313,8 +333,8 @@ export default function AdminPage() {
 
           {tab === "categories" ? (
             <section className="admin-card">
-              <div className="admin-categories-intro"><div><h2>Store categories</h2><p>Show or hide a category without deleting it or its products.</p></div><span>{categories.filter((category) => category.is_active).length} active</span></div>
-              <div className="admin-category-list">{categories.map((category) => <article key={category.id} className="admin-category-row"><div className="admin-category-icon"><Tags size={18}/></div><div className="admin-category-name"><strong>{category.name}</strong><small>{category.id}</small></div><span className={"admin-status " + (category.is_active ? "delivered" : "cancelled")}>{category.is_active ? "Visible" : "Hidden"}</span><button type="button" className={"admin-toggle" + (category.is_active ? " on" : "")} onClick={() => toggleCategory(category)} disabled={busyCategory === category.id} aria-label={(category.is_active ? "Hide " : "Show ") + category.name}><span/></button></article>)}</div>
+              <div className="admin-categories-intro"><div><h2>Store categories</h2><p>Create, edit or hide a category. Existing products and kits remain linked by category ID.</p></div><div className="admin-category-tools"><span>{categories.filter((category) => category.is_active).length} active</span><button type="button" className="admin-primary-button" onClick={() => setCategoryEdit(blankCategory())}><Plus size={15}/> Add category</button></div></div>
+              <div className="admin-category-list">{categories.map((category) => <article key={category.id} className="admin-category-row"><div className="admin-category-icon"><Tags size={18}/></div><div className="admin-category-name"><strong>{category.name}</strong><small>{category.id}</small></div><span className={"admin-status " + (category.is_active ? "delivered" : "cancelled")}>{category.is_active ? "Visible" : "Hidden"}</span><button type="button" className="admin-category-edit" onClick={() => setCategoryEdit({...category})} aria-label={"Edit " + category.name}><Pencil size={14}/></button><button type="button" className={"admin-toggle" + (category.is_active ? " on" : "")} onClick={() => toggleCategory(category)} disabled={busyCategory === category.id} aria-label={(category.is_active ? "Hide " : "Show ") + category.name}><span/></button></article>)}</div>
             </section>
           ) : null}
 
@@ -323,6 +343,7 @@ export default function AdminPage() {
       </main>
 
       {edit ? <KitEditor kit={edit} categories={categories} saving={saving} onChange={setEdit} onClose={() => setEdit(null)} onSubmit={saveKit} existing={kits.some((kit) => kit.id === edit.id)}/> : null}
+      {categoryEdit ? <CategoryEditor category={categoryEdit} saving={savingCategory} onChange={setCategoryEdit} onClose={() => setCategoryEdit(null)} onSubmit={saveCategory} existing={categories.some((category) => category.id === categoryEdit.id)}/> : null}
     </div>
   );
 }
@@ -376,6 +397,25 @@ function KitEditor({kit,categories,saving,onChange,onClose,onSubmit,existing}:{k
       </section>
       <div className="admin-form-options"><label><input type="checkbox" checked={kit.is_available} onChange={(event) => patch({is_available:event.target.checked})}/> Visible in store</label><label><input type="checkbox" checked={kit.is_featured} onChange={(event) => patch({is_featured:event.target.checked})}/> Feature on homepage</label></div>
       <footer><button type="button" className="admin-secondary-button" onClick={onClose}>Cancel</button><button type="submit" className="admin-primary-button" disabled={saving}><Save size={16}/>{saving ? "Saving…" : "Save kit"}</button></footer>
+    </form>
+  </div>;
+}
+
+function CategoryEditor({category,saving,onChange,onClose,onSubmit,existing}:{category:Category;saving:boolean;onChange:(category:Category)=>void;onClose:()=>void;onSubmit:(event:FormEvent<HTMLFormElement>)=>void;existing:boolean}) {
+  const patch = (values:Partial<Category>) => onChange({...category,...values});
+  return <div className="admin-modal-backdrop" onMouseDown={(event) => {if(event.target === event.currentTarget) onClose();}}>
+    <form className="admin-kit-modal admin-category-modal" onSubmit={onSubmit}>
+      <header><div><span>CATEGORY MANAGEMENT</span><h2>{existing ? "Edit category" : "Create a category"}</h2><p>Update what customers can discover in the store.</p></div><button type="button" onClick={onClose} aria-label="Close editor"><X size={19}/></button></header>
+      <div className="admin-form-grid">
+        <label>Category ID<input required disabled={existing} maxLength={80} value={category.id} onChange={(event) => patch({id:event.target.value})} placeholder="rice-grains"/></label>
+        <label>Category name<input required maxLength={80} value={category.name} onChange={(event) => patch({name:event.target.value})} placeholder="Rice & Grains"/></label>
+        <label>Image path<input maxLength={500} value={category.image} onChange={(event) => patch({image:event.target.value})} placeholder="/categories/rice.webp"/></label>
+        <label>Sort order<input type="number" min="0" step="1" value={category.sort_order} onChange={(event) => patch({sort_order:Number(event.target.value)})}/></label>
+        <label className="admin-category-full">Store link<input maxLength={300} value={category.href} onChange={(event) => patch({href:event.target.value})} placeholder={"/shop?category=" + (category.id || "category-id")}/></label>
+      </div>
+      <label className="admin-form-full">Description<textarea rows={3} maxLength={240} value={category.description} onChange={(event) => patch({description:event.target.value})} placeholder="Short category description"/></label>
+      <div className="admin-form-options"><label><input type="checkbox" checked={category.is_active} onChange={(event) => patch({is_active:event.target.checked})}/> Visible in store</label></div>
+      <footer><button type="button" className="admin-secondary-button" onClick={onClose}>Cancel</button><button type="submit" className="admin-primary-button" disabled={saving}><Save size={16}/>{saving ? "Saving…" : "Save category"}</button></footer>
     </form>
   </div>;
 }
