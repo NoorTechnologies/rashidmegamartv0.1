@@ -52,6 +52,10 @@ export async function POST(req:NextRequest){
   const id=String(body.id||"");if(!id)return NextResponse.json({error:"Kit ID is required."},{status:400});
   let r=await rest("kit_items?kit_id=eq."+encodeURIComponent(id),s,{method:"DELETE"});if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});r=await rest("kits?id=eq."+encodeURIComponent(id),s,{method:"DELETE"});if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});return NextResponse.json({ok:true});
  }
+ if(body.action==="update-category"){
+  const id=String(body.id||"");if(!id||typeof body.is_active!=="boolean")return NextResponse.json({error:"Invalid category update."},{status:400});
+  const r=await rest("categories?id=eq."+encodeURIComponent(id),s,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({is_active:body.is_active,updated_at:new Date().toISOString()})});if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});return NextResponse.json({ok:true});
+ }
  if(body.action==="update-order"){
   const id=String(body.id||""),status=String(body.status||"");const allowed=["pending_confirmation","confirmed","preparing","out_for_delivery","delivered","cancelled"];if(!id||!allowed.includes(status))return NextResponse.json({error:"Invalid order or status."},{status:400});
   const r=await rest("customer_orders?id=eq."+encodeURIComponent(id),s,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status,updated_at:new Date().toISOString()})});if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});return NextResponse.json({ok:true});
