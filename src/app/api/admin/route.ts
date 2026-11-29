@@ -6,11 +6,11 @@ const COOKIE="rmm-admin-session";
 type Session={access_token:string;refresh_token:string;expires_at:number;user:{id:string;email?:string}};
 type KitInput={id:string;name:string;subtitle?:string;category_id:string|null;image:string;price:number;old_price:number|null;discount:string|null;description:string;is_featured:boolean;is_available:boolean;items:Array<{item_name:string;quantity:string|null}>};
 function readSession(req:NextRequest):Session|null{try{const raw=req.cookies.get(COOKIE)?.value;if(!raw)return null;const s=JSON.parse(Buffer.from(raw,"base64url").toString("utf8")) as Session;return s.access_token&&s.refresh_token?s:null;}catch{return null;}}
-function cookie(res:NextResponse,s:Session){res.cookies.set(COOKIE,Buffer.from(JSON.stringify(s)).toString("base64url"),{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/api/admin",maxAge:60*60*24*7});}
+function cookie(res:NextResponse,s:Session){res.cookies.set(COOKIE,Buffer.from(JSON.stringify(s)).toString("base64url"),{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/api/admin",maxAge:60*60});}
 function clear(res:NextResponse){res.cookies.set(COOKIE,"",{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/api/admin",maxAge:0});}
 async function auth(path:string,body:Record<string,unknown>){return fetch(URL+"/auth/v1/"+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store"});}
 async function rest(path:string,s:Session,init:RequestInit={}){return fetch(URL+"/rest/v1/"+path,{...init,cache:"no-store",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json",...(init.headers||{})}});}
-async function authorized(req:NextRequest){let s=readSession(req);if(!s)return null;if(s.expires_at<=Math.floor(Date.now()/1000)+60){const r=await auth("token?grant_type=refresh_token",{refresh_token:s.refresh_token});if(!r.ok)return null;const p=await r.json();if(!p.access_token||!p.refresh_token)return null;s={access_token:p.access_token,refresh_token:p.refresh_token,expires_at:Math.floor(Date.now()/1000)+(p.expires_in||3600),user:p.user||s.user};}
+async function authorized(req:NextRequest){let s=readSession(req);if(!s)return null;if(s.expires_at<=Math.floor(Date.now()/1000)+60)return null;
  const check=await rest("rpc/is_admin",s,{method:"POST",body:"{}"});if(!check.ok||(await check.json())!==true)return null;return s;}
 async function failMessage(r:Response){const p=await r.json().catch(()=>({}));return p.msg||p.message||p.error_description||"Request could not be completed.";}
 export async function GET(req:NextRequest){
@@ -34,7 +34,7 @@ export async function POST(req:NextRequest){
   const email=String(body.email||"").trim().toLowerCase(),token=String(body.token||"").trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^\d{6}$/.test(token))return NextResponse.json({error:"Enter a valid email and 6-digit code."},{status:400});
   const r=await auth("verify",{email,token,type:"email"});if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});const p=await r.json();if(!p.access_token||!p.refresh_token||!p.user?.id)return NextResponse.json({error:"Email verification did not return a valid session."},{status:401});
   const s:Session={access_token:p.access_token,refresh_token:p.refresh_token,expires_at:Math.floor(Date.now()/1000)+(p.expires_in||3600),user:p.user};
-  const check=await rest("rpc/is_admin",s,{method:"POST",body:"{}"});if(!check.ok||(await check.json())!==true){await auth("logout",{}).catch(()=>undefined);return NextResponse.json({error:"This email is not authorized for the Admin Panel."},{status:403});}
+  const check=await rest("rpc/is_admin",s,{method:"POST",body:"{}"});if(!check.ok||(await check.json())!==true){await fetch(URL+"/auth/v1/logout",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token}}).catch(()=>undefined);return NextResponse.json({error:"This email is not authorized for the Admin Panel."},{status:403});}
   const res=NextResponse.json({ok:true});cookie(res,s);return res;
  }
  if(body.action==="logout"){const s=readSession(req);if(s)await fetch(URL+"/auth/v1/logout",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token}}).catch(()=>undefined);const res=NextResponse.json({ok:true});clear(res);return res;}
