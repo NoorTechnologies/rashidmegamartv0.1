@@ -3,8 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-export const dynamic = "force-dynamic";
-
   ArrowLeft,
   ArrowRight,
   Check,
@@ -15,6 +13,8 @@ export const dynamic = "force-dynamic";
 import { getStoreKitById } from "@/lib/catalog";
 import KitCustomizer from "@/components/KitCustomizer";
 import LocalizedKitCopy from "@/components/LocalizedKitCopy";
+
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ id: string }>;
