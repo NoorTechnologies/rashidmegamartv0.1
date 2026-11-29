@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Truck, Package, Wallet, ClipboardList } from "lucide-react";
+import { ArrowRight, ShieldCheck, Truck, Package, ShoppingBag, Wallet, ClipboardList } from "lucide-react";
 import Footer from "@/components/Footer";
 import FeaturedKitsCarousel from "@/components/FeaturedKitsCarousel";
 import { getStoreKits } from "@/lib/catalog";
