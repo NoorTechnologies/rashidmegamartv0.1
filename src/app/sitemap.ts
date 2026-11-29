@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
-import { kits } from "@/data/kits";
+import { getStoreKits } from "@/lib/catalog";
 
 const SITE_URL = "https://rashidmegamartv0-1.vercel.app";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const kits = await getStoreKits();
   const publicPages: MetadataRoute.Sitemap = [
     {
       url: SITE_URL,
@@ -12,6 +13,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/kits`,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/shop`,
       changeFrequency: "weekly",
       priority: 0.9,
     },
