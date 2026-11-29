@@ -1,6 +1,6 @@
 
 import type { Metadata } from "next";
-import { getKitById } from "@/data/kits";
+import { getStoreKitById } from "@/lib/catalog";
 
 interface KitLayoutProps {
   children: React.ReactNode;
@@ -11,7 +11,7 @@ export async function generateMetadata({
   params,
 }: KitLayoutProps): Promise<Metadata> {
   const { id } = await params;
-  const kit = getKitById(id);
+  const kit = await getStoreKitById(id);
 
   if (!kit) {
     return {
