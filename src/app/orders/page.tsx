@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Package, ShoppingBag, MessageCircle } from "lucide-react";
-import { customerRequest, getValidCustomerSession, type CustomerOrder } from "@/lib/customer-account";
+import { customerRequest, getValidCustomerSession, type CustomerOrder } from "@/lib/customer-orders";
 
 const formatPrice = (amount: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 const statusLabel: Record<string, string> = {
