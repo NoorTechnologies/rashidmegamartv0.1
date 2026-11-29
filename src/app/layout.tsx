@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
-import BottomNav from "@/components/BottomNav";
-import FloatingLanguageSwitcher from "@/components/FloatingLanguageSwitcher";
-import SiteMotion from "@/components/SiteMotion";
+import RootShell from "@/components/RootShell";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { CartProvider } from "@/context/CartContext";
 
@@ -111,13 +109,7 @@ export default function RootLayout({
 
         <CartProvider>
           <LanguageProvider>
-            <div className="min-w-0 w-full flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pt-[76px]">
-              {children}
-            </div>
-
-            <SiteMotion />
-            <BottomNav />
-            <FloatingLanguageSwitcher />
+            <RootShell>{children}</RootShell>
           </LanguageProvider>
         </CartProvider>
       </body>
