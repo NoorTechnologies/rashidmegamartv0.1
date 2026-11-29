@@ -52,6 +52,12 @@ export const metadata: Metadata = {
     title: "Rashid Mega Mart | Online Grocery Shopping",
     description:
       "Your trusted destination for thoughtfully packed grocery kits.",
+    images: [
+      {
+        url: BRAND_LOGO,
+        alt: "Rashid Mega Mart",
+      },
+    ],
   },
 
   twitter: {
@@ -59,6 +65,12 @@ export const metadata: Metadata = {
     title: "Rashid Mega Mart | Online Grocery Shopping",
     description:
       "Explore value-packed grocery kits at Rashid Mega Mart.",
+    images: [
+      {
+        url: BRAND_LOGO,
+        alt: "Rashid Mega Mart",
+      },
+    ],
   },
 
   formatDetection: {
