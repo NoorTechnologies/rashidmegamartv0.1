@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Package, ShoppingBag, MessageCircle, ShieldCheck, RefreshCw } from "lucide-react";
+import { ArrowLeft, Package, ShoppingBag, MessageCircle, ShieldCheck } from "lucide-react";
 import {
   customerRequest,
   getValidCustomerSession,
