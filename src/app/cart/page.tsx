@@ -88,7 +88,7 @@ export default function CartPage() {
           name: product?.name ?? kit?.name ?? item.name,
           unitPrice,
           lineTotal: unitPrice * item.quantity,
-          available: catalogLoaded && (item.catalogProductId ? Boolean(product?.is_available) : Boolean(kit?.isAvailable)),
+          available: catalogLoaded && (item.catalogProductId ? Boolean(product?.is_available && (product.stock === null || product.stock > 0)) : Boolean(kit?.isAvailable)),
         };
       }),
     [items, catalogKits, catalogProducts, catalogLoaded]
