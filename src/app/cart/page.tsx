@@ -7,6 +7,7 @@ import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, Truck, ShieldCheck, Chevro
 
 import { useCart } from "@/context/CartContext";
 import type { GroceryKit } from "@/data/kits";
+import type { StoreProduct } from "@/lib/catalog";
 import { createCustomerOrder, getValidCustomerSession, type CustomerSession } from "@/lib/customer-orders";
 
 const WHATSAPP_NUMBER = "918962531603";
@@ -38,6 +39,7 @@ export default function CartPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authStatus, setAuthStatus] = useState<"checking" | "signed-in" | "signed-out">("checking");
   const [catalogKits, setCatalogKits] = useState<GroceryKit[]>([]);
+  const [catalogProducts, setCatalogProducts] = useState<StoreProduct[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [catalogError, setCatalogError] = useState("");
 
@@ -57,7 +59,10 @@ export default function CartPage() {
       .then(async (response) => {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Store catalogue could not be loaded.");
-        if (active) setCatalogKits(Array.isArray(payload.kits) ? payload.kits : []);
+        if (active) {
+          setCatalogKits(Array.isArray(payload.kits) ? payload.kits : []);
+          setCatalogProducts(Array.isArray(payload.products) ? payload.products : []);
+        }
       })
       .catch((reason) => {
         if (active) setCatalogError(reason instanceof Error ? reason.message : "Store catalogue could not be loaded.");
@@ -74,16 +79,19 @@ export default function CartPage() {
     () =>
       items.map((item) => {
         const kit = catalogKits.find((entry) => entry.id === item.id);
-        const unitPrice = kit?.price ?? item.price;
+        const product = item.catalogProductId
+          ? catalogProducts.find((entry) => entry.id === item.catalogProductId)
+          : undefined;
+        const unitPrice = kit?.price ?? product?.price ?? item.price;
         return {
           ...item,
-          name: kit?.name ?? item.name,
+          name: product?.name ?? kit?.name ?? item.name,
           unitPrice,
           lineTotal: unitPrice * item.quantity,
-          available: item.catalogProductId ? true : catalogLoaded && Boolean(kit?.isAvailable),
+          available: catalogLoaded && (item.catalogProductId ? Boolean(product?.is_available) : Boolean(kit?.isAvailable)),
         };
       }),
-    [items, catalogKits, catalogLoaded]
+    [items, catalogKits, catalogProducts, catalogLoaded]
   );
 
   const subtotal = useMemo(
