@@ -17,7 +17,7 @@ export async function GET(req:NextRequest){
  if(!URL||!KEY)return NextResponse.json({error:"Admin service is not configured."},{status:503});
  const s=await authorized(req);if(!s){const res=NextResponse.json({authenticated:false},{status:401});clear(res);return res;}
  if(req.nextUrl.searchParams.get("check")==="1"){const res=NextResponse.json({authenticated:true,email:s.user.email||""});cookie(res,s);return res;}
- const [kr,ir,or,cr]=await Promise.all([rest("kits?select=*&order=updated_at.desc",s),rest("kit_items?select=id,kit_id,item_name,quantity,sort_order&order=sort_order.asc",s),rest("customer_orders?select=id,customer_name,phone,delivery_address,subtotal,payment_preference,status,created_at,items&order=created_at.desc&limit=100",s),rest("categories?select=id,name,is_active&order=name.asc",s)]);
+ const [kr,ir,or,cr]=await Promise.all([rest("kits?select=*&order=updated_at.desc",s),rest("kit_items?select=id,kit_id,item_name,quantity,sort_order&order=sort_order.asc",s),rest("customer_orders?select=id,customer_name,phone,delivery_address,subtotal,payment_preference,status,created_at,items&order=created_at.desc&limit=100",s),rest("categories?select=id,name,image,description,href,sort_order,is_active&order=sort_order.asc,name.asc",s)]);
  for(const r of [kr,ir,or,cr])if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});
  const [kits,items,orders,categories]=await Promise.all([kr.json(),ir.json(),or.json(),cr.json()]);
  const res=NextResponse.json({authenticated:true,kits:kits.map((k:Record<string,unknown>)=>({...k,items:items.filter((i:Record<string,unknown>)=>i.kit_id===k.id)})),orders,categories});
@@ -53,6 +53,21 @@ export async function POST(req:NextRequest){
  if(body.action==="delete-kit"){
   const id=String(body.id||"");if(!id)return NextResponse.json({error:"Kit ID is required."},{status:400});
   let r=await rest("kit_items?kit_id=eq."+encodeURIComponent(id),s,{method:"DELETE"});if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});r=await rest("kits?id=eq."+encodeURIComponent(id),s,{method:"DELETE"});if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});return NextResponse.json({ok:true});
+ }
+ if(body.action==="save-category"){
+  const category=body.category as Record<string,unknown>|undefined;
+  const id=String(category?.id||"").trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"");
+  const name=String(category?.name||"").trim();
+  if(!id||!name||name.length>80)return NextResponse.json({error:"A valid category ID and name are required."},{status:400});
+  const image=String(category?.image||"").trim().slice(0,500);
+  const description=String(category?.description||"").trim().slice(0,240);
+  const href=String(category?.href||("/shop?category="+encodeURIComponent(id))).trim().slice(0,300);
+  const sortOrder=Number(category?.sort_order??0);
+  if(!Number.isInteger(sortOrder)||sortOrder<0)return NextResponse.json({error:"Category sort order must be a positive whole number."},{status:400});
+  const row={id,name,image,description,href,sort_order:sortOrder,is_active:category?.is_active!==false,updated_at:new Date().toISOString()};
+  const r=await rest("categories?on_conflict=id",s,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(row)});
+  if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});
+  return NextResponse.json({ok:true});
  }
  if(body.action==="update-category"){
   const id=String(body.id||"");if(!id||typeof body.is_active!=="boolean")return NextResponse.json({error:"Invalid category update."},{status:400});
