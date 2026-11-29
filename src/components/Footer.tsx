@@ -15,6 +15,8 @@ const quickLinks = [
 const policyLinks = [
   { label: "Privacy Policy", href: "/privacy-policy", icon: ShieldCheck },
   { label: "Terms & Conditions", href: "/terms-and-conditions", icon: FileText },
+  { label: "Returns & Refunds", href: "/returns-refunds", icon: FileText },
+  { label: "Shipping & Delivery", href: "/delivery-policy", icon: ShoppingBag },
 ];
 
 export default function Footer() {
