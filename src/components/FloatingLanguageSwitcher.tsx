@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Check, ChevronDown, Globe2 } from "lucide-react";
 import { useSiteLanguage, useSetSiteLanguage } from "@/components/LanguageProvider";
 
@@ -11,11 +12,13 @@ const options = [
 ] as const;
 
 export default function FloatingLanguageSwitcher() {
+  const pathname = usePathname();
   const language = useSiteLanguage();
   const setLanguage = useSetSiteLanguage();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const current = options.find((option) => option.value === language) ?? options[0];
+  if (pathname.startsWith("/admin")) return null;
 
   useEffect(() => {
     if (!open) return;
