@@ -123,11 +123,11 @@ export default function AccountPage() {
     ];
 
     return (
-      <main className="min-h-[75vh] bg-black px-3 py-5 pb-32 text-white sm:px-5 sm:py-8">
-        <section className="mx-auto w-full max-w-3xl overflow-hidden rounded-[22px] border border-white/15 bg-black">
+      <main className="min-h-[75vh] bg-[#FAF7EF] px-3 py-5 pb-32 text-[#202124] sm:px-5 sm:py-8">
+        <section className="mx-auto w-full max-w-3xl overflow-hidden rounded-[22px] border border-[#E8DFD1] bg-white shadow-sm">
           <div className="flex items-center justify-between px-3 pt-3 sm:px-4">
-            <h1 className="text-[15px] font-bold tracking-tight text-white">My Account</h1>
-            <Link href="/more" aria-label="Account settings" className="flex size-8 items-center justify-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white">
+            <h1 className="text-[15px] font-bold tracking-tight text-[#202124]">My Account</h1>
+            <Link href="/more" aria-label="Account settings" className="flex size-8 items-center justify-center rounded-full text-[#800020] transition hover:bg-[#800020]/[0.07]">
               <Settings size={17} />
             </Link>
           </div>
@@ -137,58 +137,58 @@ export default function AccountPage() {
               {initials}
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-[14px] font-bold leading-5 text-white">Welcome back, {displayName}!</h2>
-              <p className="text-[11px] text-white/65">{customer.user.email || "Customer account"}</p>
+              <h2 className="truncate text-[14px] font-bold leading-5 text-[#202124]">Welcome back, {displayName}!</h2>
+              <p className="text-[11px] text-[#686868]">{customer.user.email || "Customer account"}</p>
             </div>
             <span className="shrink-0 rounded-full bg-[#06351F] px-2.5 py-1 text-[10px] font-semibold text-[#16C76A]">Active</span>
           </div>
 
           <div className="grid grid-cols-3 px-2 pb-3 pt-1">
-            <Link href="/orders" className="rounded-lg py-2 text-center transition hover:bg-white/[0.04]">
-              <strong className="block text-[18px] font-bold tabular-nums text-white">{String(orders.length).padStart(2, "0")}</strong>
-              <span className="mt-2 block text-[11px] text-white/75">Orders</span>
+            <Link href="/orders" className="rounded-lg py-2 text-center transition hover:bg-[#FAF7EF]">
+              <strong className="block text-[18px] font-bold tabular-nums text-[#202124]">{String(orders.length).padStart(2, "0")}</strong>
+              <span className="mt-2 block text-[11px] text-[#686868]">Orders</span>
             </Link>
-            <Link href="/account?section=addresses" className="rounded-lg py-2 text-center transition hover:bg-white/[0.04]">
-              <strong className="block text-[18px] font-bold tabular-nums text-white">00</strong>
-              <span className="mt-2 block text-[11px] text-white/75">Addresses</span>
+            <Link href="/account?section=addresses" className="rounded-lg py-2 text-center transition hover:bg-[#FAF7EF]">
+              <strong className="block text-[18px] font-bold tabular-nums text-[#202124]">00</strong>
+              <span className="mt-2 block text-[11px] text-[#686868]">Addresses</span>
             </Link>
-            <Link href="/account?section=wishlist" className="rounded-lg py-2 text-center transition hover:bg-white/[0.04]">
-              <strong className="block text-[18px] font-bold tabular-nums text-white">00</strong>
-              <span className="mt-2 block text-[11px] text-white/75">Wishlist</span>
+            <Link href="/account?section=wishlist" className="rounded-lg py-2 text-center transition hover:bg-[#FAF7EF]">
+              <strong className="block text-[18px] font-bold tabular-nums text-[#202124]">00</strong>
+              <span className="mt-2 block text-[11px] text-[#686868]">Wishlist</span>
             </Link>
           </div>
 
           <div className="px-3 pb-2 sm:px-4">
             <div className="space-y-0.5">
               {accountRows.map(({ title, description, href, Icon }) => (
-                <Link key={title} href={href} className="group flex min-h-[51px] items-center gap-3 rounded-lg py-1.5 transition hover:bg-white/[0.045]">
+                <Link key={title} href={href} className="group flex min-h-[51px] items-center gap-3 rounded-lg py-1.5 transition hover:bg-[#FAF7EF]">
                   <span className="flex w-[17px] shrink-0 items-center justify-center text-[#A83D50]">
                     <Icon size={17} strokeWidth={1.8} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <strong className="block text-[13px] font-bold leading-[18px] text-white/90">{title}</strong>
-                    <small className="block text-[10px] leading-[15px] text-white/65">{description}</small>
+                    <strong className="block text-[13px] font-bold leading-[18px] text-[#29231F]">{title}</strong>
+                    <small className="block text-[10px] leading-[15px] text-[#817A74]">{description}</small>
                   </span>
-                  <ChevronRight size={17} className="shrink-0 text-white/80 transition group-hover:translate-x-0.5" />
+                  <ChevronRight size={17} className="shrink-0 text-[#817A74] transition group-hover:translate-x-0.5" />
                 </Link>
               ))}
 
-              <a href="https://wa.me/918962531603" target="_blank" rel="noopener noreferrer" className="group flex min-h-[51px] items-center gap-3 rounded-lg py-1.5 transition hover:bg-white/[0.045]">
+              <a href="https://wa.me/918962531603" target="_blank" rel="noopener noreferrer" className="group flex min-h-[51px] items-center gap-3 rounded-lg py-1.5 transition hover:bg-[#FAF7EF]">
                 <span className="flex w-[17px] shrink-0 items-center justify-center text-[#A83D50]"><Headset size={17} strokeWidth={1.8} /></span>
                 <span className="min-w-0 flex-1">
-                  <strong className="block text-[13px] font-bold leading-[18px] text-white/90">Help &amp; Support</strong>
-                  <small className="block text-[10px] leading-[15px] text-white/65">We are here to help</small>
+                  <strong className="block text-[13px] font-bold leading-[18px] text-[#29231F]">Help &amp; Support</strong>
+                  <small className="block text-[10px] leading-[15px] text-[#817A74]">We are here to help</small>
                 </span>
-                <ChevronRight size={17} className="shrink-0 text-white/80 transition group-hover:translate-x-0.5" />
+                <ChevronRight size={17} className="shrink-0 text-[#817A74] transition group-hover:translate-x-0.5" />
               </a>
 
               <button type="button" disabled={busy} onClick={handleSignOut} className="group flex min-h-[51px] w-full items-center gap-3 rounded-lg py-1.5 text-left transition hover:bg-white/[0.045] disabled:opacity-60">
                 <span className="flex w-[17px] shrink-0 items-center justify-center text-[#A83D50]"><LogOut size={17} strokeWidth={1.8} /></span>
                 <span className="min-w-0 flex-1">
-                  <strong className="block text-[13px] font-bold leading-[18px] text-white/90">{busy ? "Signing out…" : "Logout"}</strong>
-                  <small className="block text-[10px] leading-[15px] text-white/65">Sign out of your account</small>
+                  <strong className="block text-[13px] font-bold leading-[18px] text-[#29231F]">{busy ? "Signing out…" : "Logout"}</strong>
+                  <small className="block text-[10px] leading-[15px] text-[#817A74]">Sign out of your account</small>
                 </span>
-                <ChevronRight size={17} className="shrink-0 text-white/80" />
+                <ChevronRight size={17} className="shrink-0 text-[#817A74]" />
               </button>
             </div>
           </div>
