@@ -37,7 +37,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
-      "connect-src 'self'",
+      "connect-src 'self' https://otuitbvkywminijrbbgz.supabase.co wss://otuitbvkywminijrbbgz.supabase.co",
       "upgrade-insecure-requests",
     ].join("; "),
   },
