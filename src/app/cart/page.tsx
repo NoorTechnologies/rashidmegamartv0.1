@@ -7,7 +7,7 @@ import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, Truck, ShieldCheck, Chevro
 
 import { useCart } from "@/context/CartContext";
 import { kits } from "@/data/kits";
-import { createCustomerOrder, getValidCustomerSession } from "@/lib/customer-orders";
+import { createCustomerOrder, getValidCustomerSession, requestPhoneOtp, verifyPhoneOtp, type CustomerSession } from "@/lib/customer-orders";
 
 const WHATSAPP_NUMBER = "918962531603";
 
@@ -35,6 +35,9 @@ export default function CartPage() {
   const [specialInstructions, setSpecialInstructions] = useState("");
   const [paymentPreference, setPaymentPreference] = useState<"cod" | "upi" | "confirm">("cod");
   const [formError, setFormError] = useState("");
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Always use the current catalogue price, not a stale price stored in localStorage.
   // This value updates immediately whenever cart quantity or contents change.
@@ -59,34 +62,29 @@ export default function CartPage() {
     [pricedItems]
   );
 
-  const handleWhatsAppEnquiry = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setFormError("");
-
+  const completeVerifiedOrder = async (session: CustomerSession) => {
     const cleanName = customerName.trim();
-    const cleanPhone = phone.replace(/\D/g, "");
+    const cleanPhone = phone.replace(/\\D/g, "");
     const cleanAddress = address.trim();
     const cleanInstructions = specialInstructions.trim();
+    try {
+      setIsSubmitting(true);
+      const saved = await createCustomerOrder({
+        user_id: session.user.id,
+        customer_name: cleanName,
+        phone: cleanPhone,
+        delivery_address: { address: cleanAddress },
+        items: pricedItems.map((item) => ({
+          name: item.kitGroupName ? item.kitGroupName + " — " + item.name : item.name,
+          quantity: item.quantity,
+          unit_price: item.unitPrice,
+          line_total: item.lineTotal,
+        })),
+        subtotal,
+        payment_preference: paymentPreference,
+      });
 
-    if (cleanName.length < 2) {
-      setFormError("Please enter your name.");
-      return;
-    }
-    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
-      setFormError("Please enter a valid 10-digit mobile number.");
-      return;
-    }
-    if (!items.length) {
-      setFormError("Your cart is empty.");
-      return;
-    }
-    if (pricedItems.some((item) => !item.available)) {
-      setFormError("A kit in your cart is unavailable. Please remove it and try again.");
-      return;
-    }
-
-    const enquiryDetails = pricedItems
-      .map((item, index) => {
+      const enquiryDetails = pricedItems.map((item, index) => {
         const contents = [
           ...(item.kitContents ?? []).map((line) => line.name + " (" + line.quantity + ")"),
           ...(item.requestedItems ?? []).map((line) => line.name + " (" + line.quantity + ")"),
@@ -95,70 +93,107 @@ export default function CartPage() {
           (index + 1) + ". " + (item.kitGroupName ? item.kitGroupName + " — " : "") + item.name,
           "   " + item.quantity + " × base kit price " + formatPrice(item.unitPrice) + " = " + formatPrice(item.lineTotal),
           contents.length ? "   Kit changes / extra items: " + contents.join(", ") : "",
-        ].filter(Boolean).join("\n");
-      })
-      .join("\n\n");
+        ].filter(Boolean).join("\\n");
+      }).join("\\n\\n");
 
-    const hasExtras = items.some((item) => (item.requestedItems?.length ?? 0) > 0);
-    let orderReference = "";
-    const message = [
-      "🛒 *Rashid Mega Mart — Shopping Enquiry*",
-      "",
-      "This is an enquiry only. The order will be confirmed only after store approval. Final availability, weight (where applicable), delivery charges and payable amount will be confirmed by the store.",
-      "",
-      "*Customer*",
-      "Name: " + cleanName,
-      "Mobile: " + cleanPhone,
-      "Address: " + (cleanAddress || "Will confirm on WhatsApp"),
-      "Payment preference: " + (paymentPreference === "cod" ? "Cash on Delivery" : paymentPreference === "upi" ? "UPI on Delivery" : "Please discuss with the store"),
-      "",
-      "*Your Items*",
-      enquiryDetails,
-      "",
-      "*Kit base subtotal: " + formatPrice(subtotal) + "*",
-      "Delivery: Confirm on WhatsApp",
-      hasExtras ? "Extra item prices: Owner will confirm separately." : "",
-      cleanInstructions ? "Note: " + cleanInstructions : "",
-      "",
-      "Please confirm availability, actual weights where applicable, delivery charges and final amount.",
-    ].filter(Boolean).join("\n");
+      const hasExtras = items.some((item) => (item.requestedItems?.length ?? 0) > 0);
+      const message = [
+        "🛒 *Rashid Mega Mart — Shopping Enquiry*",
+        "",
+        "This is an enquiry only. The order will be confirmed only after store approval. Final availability, weight (where applicable), delivery charges and payable amount will be confirmed by the store.",
+        "",
+        "*Order reference: " + saved.id.slice(0, 8).toUpperCase() + "*",
+        "",
+        "*Customer*",
+        "Name: " + cleanName,
+        "Mobile: " + cleanPhone,
+        "Address: " + (cleanAddress || "Will confirm on WhatsApp"),
+        "Payment preference: " + (paymentPreference === "cod" ? "Cash on Delivery" : paymentPreference === "upi" ? "UPI on Delivery" : "Please discuss with the store"),
+        "",
+        "*Your Items*",
+        enquiryDetails,
+        "",
+        "*Kit base subtotal: " + formatPrice(subtotal) + "*",
+        "Delivery: Confirm on WhatsApp",
+        hasExtras ? "Extra item prices: Owner will confirm separately." : "",
+        cleanInstructions ? "Note: " + cleanInstructions : "",
+        "",
+        "Please confirm availability, actual weights where applicable, delivery charges and final amount.",
+      ].filter(Boolean).join("\\n");
 
-    if (message.length > 3500) {
-      setFormError("Enquiry details are too long. Please reduce the extra items.");
+      if (message.length > 3500) {
+        setFormError("Enquiry details are too long. Please reduce the extra items.");
+        return;
+      }
+
+      window.location.assign("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message));
+    } catch (reason) {
+      setFormError(reason instanceof Error ? reason.message : "Your order could not be saved. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const validateCheckout = () => {
+    const cleanName = customerName.trim();
+    const cleanPhone = phone.replace(/\\D/g, "");
+    if (cleanName.length < 2) {
+      setFormError("Please enter your name.");
+      return false;
+    }
+    if (!/^[6-9]\\d{9}$/.test(cleanPhone)) {
+      setFormError("Please enter a valid 10-digit mobile number.");
+      return false;
+    }
+    if (!items.length) {
+      setFormError("Your cart is empty.");
+      return false;
+    }
+    if (pricedItems.some((item) => !item.available)) {
+      setFormError("A kit in your cart is unavailable. Please remove it and try again.");
+      return false;
+    }
+    return true;
+  };
+
+  const handleWhatsAppEnquiry = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setFormError("");
+    if (!validateCheckout()) return;
+
+    const cleanPhone = phone.replace(/\\D/g, "");
+    const session = await getValidCustomerSession().catch(() => null);
+    const verifiedPhone = (session?.user.phone ?? "").replace(/\\D/g, "").slice(-10);
+    if (session && verifiedPhone === cleanPhone) {
+      await completeVerifiedOrder(session);
       return;
     }
 
-    const session = await getValidCustomerSession().catch(() => null);
-    if (session) {
-      try {
-        const saved = await createCustomerOrder({
-          user_id: session.user.id,
-          customer_name: cleanName,
-          phone: cleanPhone,
-          delivery_address: { address: cleanAddress },
-          items: pricedItems.map((item) => ({
-            name: item.kitGroupName ? item.kitGroupName + " — " + item.name : item.name,
-            quantity: item.quantity,
-            unit_price: item.unitPrice,
-            line_total: item.lineTotal,
-          })),
-          subtotal,
-          payment_preference: paymentPreference,
-        });
-        orderReference = saved.id;
-      } catch (reason) {
-        setFormError(reason instanceof Error ? reason.message : "Your order could not be saved. Please try again.");
-        return;
-      }
+    try {
+      setIsSubmitting(true);
+      await requestPhoneOtp(cleanPhone);
+      setOtpSent(true);
+      setFormError("");
+    } catch (reason) {
+      setFormError(reason instanceof Error ? reason.message : "OTP could not be sent. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
+  };
 
-    const finalMessage = orderReference
-      ? message.replace("*Your Items*", "*Order reference: " + orderReference.slice(0, 8).toUpperCase() + "*\\n\\n*Your Items*")
-      : message;
-
-    window.location.assign(
-      "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(finalMessage)
-    );
+  const handleVerifyCheckoutOtp = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setFormError("");
+    if (!validateCheckout()) return;
+    try {
+      setIsSubmitting(true);
+      const session = await verifyPhoneOtp(phone, otp);
+      await completeVerifiedOrder(session);
+    } catch (reason) {
+      setFormError(reason instanceof Error ? reason.message : "OTP verification failed. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isLoaded) {
@@ -294,7 +329,7 @@ export default function CartPage() {
               </div>
             </section>
 
-            <form id="cart-checkout" onSubmit={handleWhatsAppEnquiry} className="space-y-3 rounded-2xl border border-[#E8DFD1] bg-white p-4 shadow-sm sm:p-5">
+            <form id="cart-checkout" onSubmit={otpSent ? handleVerifyCheckoutOtp : handleWhatsAppEnquiry} className="space-y-3 rounded-2xl border border-[#E8DFD1] bg-white p-4 shadow-sm sm:p-5">
               <div>
                 <h2 className="text-lg font-black text-[#202124]">Send WhatsApp Enquiry</h2>
                 <p className="mt-1 text-xs text-[#686868]">Bas naam aur mobile number bharein.</p>\n                <p className="mt-1 text-[10px] text-[#81796F]">Your order enquiry will be sent to the store on WhatsApp.</p>
