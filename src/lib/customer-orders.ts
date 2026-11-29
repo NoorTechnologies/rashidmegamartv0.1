@@ -170,6 +170,7 @@ export type CustomerOrder = {
   payment_preference: "cod" | "upi" | "confirm";
   status: string;
   created_at: string;
+  delivery_address: Record<string,string>;
 };
 
 export async function createCustomerOrder(input: {
