@@ -11,7 +11,7 @@ import {
   Globe2,
   Package,
   ShoppingCart,
-  UserRound,
+  ShoppingBag,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useSiteLanguage, useSetSiteLanguage } from "@/components/LanguageProvider";
@@ -19,7 +19,7 @@ import { useSiteLanguage, useSetSiteLanguage } from "@/components/LanguageProvid
 const navItems = [
   { label: "Home", href: "/", icon: House },
   { label: "Kits", href: "/kits", icon: Package },
-  { label: "Account", href: "/account", icon: UserRound },
+  { label: "Orders", href: "/orders", icon: ShoppingBag },
 ];
 
 function LanguageMenu({
