@@ -108,6 +108,7 @@ export async function getStoreCatalog(): Promise<{ kits: GroceryKit[]; categorie
   ]);
 
   const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
+  const categoryImages = new Map(categories.map((category) => [category.id, category.image]));
   const itemsByKit = new Map<string, DatabaseKitItem[]>();
 
   for (const item of databaseItems) {
@@ -144,7 +145,7 @@ export async function getStoreCatalog(): Promise<{ kits: GroceryKit[]; categorie
       pack_size: product.pack_size || "",
       price: Number(product.price),
       old_price: product.old_price === null ? null : Number(product.old_price),
-      image: product.image || "/hero.png",
+      image: product.image || (product.category_id && categoryImages.get(product.category_id)) || "/hero.png",
       description: product.description || "",
       is_featured: Boolean(product.is_featured),
       is_best_seller: Boolean(product.is_best_seller),
