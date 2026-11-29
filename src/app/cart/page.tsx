@@ -335,7 +335,8 @@ export default function CartPage() {
             <form id="cart-checkout" onSubmit={otpSent ? handleVerifyCheckoutOtp : handleWhatsAppEnquiry} className="space-y-3 rounded-2xl border border-[#E8DFD1] bg-white p-4 shadow-sm sm:p-5">
               <div>
                 <h2 className="text-lg font-black text-[#202124]">Send WhatsApp Enquiry</h2>
-                <p className="mt-1 text-xs text-[#686868]">Bas naam aur mobile number bharein.</p>\n                <p className="mt-1 text-[10px] text-[#81796F]">Your order enquiry will be sent to the store on WhatsApp.</p>
+                <p className="mt-1 text-xs text-[#686868]">Naam aur mobile number bharein. Account ya password ki zaroorat nahi.</p>
+                <p className="mt-1 text-[10px] text-[#81796F]">Order history secure rakhne ke liye mobile OTP verify hoga.</p>
               </div>
               <label className="block text-xs font-bold text-[#202124]">
                 Your name *
