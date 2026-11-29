@@ -50,6 +50,23 @@ async function authRequest<T>(path: string, body: Record<string, unknown>): Prom
   return payload as T;
 }
 
+export async function sendEmailOtp(email: string) {
+  await authRequest<Record<string, unknown>>("otp", {
+    email: email.trim().toLowerCase(),
+    create_user: false,
+    should_create_user: false,
+  });
+}
+
+export async function verifyEmailOtp(email: string, token: string) {
+  const payload = await authRequest<AuthPayload>("verify", {
+    email: email.trim().toLowerCase(),
+    token: token.trim(),
+    type: "email",
+  });
+  return saveSession(payload);
+}
+
 export async function signUpWithPassword(input: { email: string; password: string; fullName: string }) {
   const payload = await authRequest<AuthPayload>("signup", {
     email: input.email.trim().toLowerCase(),
