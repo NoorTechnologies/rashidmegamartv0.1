@@ -37,7 +37,7 @@ export default async function HomePage() {
           <div data-reveal-item className="relative mt-1 w-full max-w-[560px] sm:mt-3">
             <div className="pointer-events-none absolute inset-x-8 bottom-2 h-10 rounded-full bg-[#F7C928]/20 blur-2xl" />
             <div className="relative mx-auto h-[148px] w-full overflow-hidden rounded-2xl min-[390px]:h-[164px] sm:h-[340px] sm:rounded-3xl">
-              <Image src="/hero.png" alt="Rashid Mega Mart grocery kits" fill priority sizes="(max-width: 640px) 100vw, 560px" className="object-contain drop-shadow-[0_12px_22px_rgba(0,0,0,0.12)]" />
+              <Image src="/hero.png" alt="Rashid Mega Mart grocery kits" fill priority loading="eager" sizes="(max-width: 640px) 100vw, 560px" className="object-contain drop-shadow-[0_12px_22px_rgba(0,0,0,0.12)]" />
             </div>
           </div>
           <div data-reveal-item className="mt-3 flex w-full max-w-[520px] flex-col gap-2 min-[420px]:flex-row sm:mt-5">
