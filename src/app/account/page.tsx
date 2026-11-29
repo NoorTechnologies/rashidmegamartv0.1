@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, UserRound, ShoppingBag,
-  Package, LogOut, ChevronRight, ShieldCheck, Clock3
+  Package, LogOut, ChevronRight, ShieldCheck, Clock3, MapPin, Heart,
+  Headset, Settings
 } from "lucide-react";
 import {
   signInWithPassword, signUpWithPassword, getValidCustomerSession,
@@ -113,40 +114,85 @@ export default function AccountPage() {
 
   if (customer) {
     const displayName = name || String(customer.user.user_metadata?.full_name || "Customer");
+    const initials = displayName.trim().charAt(0).toUpperCase() || "N";
+    const accountRows = [
+      { title: "My Orders", description: "Track and manage orders", href: "/orders", Icon: Package },
+      { title: "Personal Information", description: "Name, email and password", href: "/account?section=personal", Icon: UserRound },
+      { title: "Saved Addresses", description: "Manage delivery addresses", href: "/account?section=addresses", Icon: MapPin },
+      { title: "My Wishlist", description: "Your saved products", href: "/account?section=wishlist", Icon: Heart },
+    ];
+
     return (
-      <main className="min-h-[75vh] bg-[#FAF7EF] px-4 py-8 pb-32 sm:py-12">
-        <div className="mx-auto max-w-2xl">
-          <Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-[#315F35]"><ArrowLeft size={15}/> Back to shopping</Link>
-          <section className="mt-6 overflow-hidden rounded-[26px] border border-[#E8DFD1] bg-white shadow-[0_18px_55px_rgba(48,37,31,.07)]">
-            <div className="border-b border-[#E8EFE6] bg-[#F3F8F1] px-6 py-7 sm:px-8">
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-white text-[#315F35] shadow-sm"><UserRound size={23}/></span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE9DA] bg-white px-3 py-1.5 text-[9px] font-extrabold text-[#47734A]"><ShieldCheck size={13}/> ACCOUNT ACTIVE</span>
-              </div>
-              <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#668064]">Rashid Mega Mart</p>
-              <h1 className="mt-1 text-2xl font-black text-[#30251F]">Hello, {displayName}</h1>
-              <p className="mt-2 text-xs text-[#81796F]">{customer.user.email || "Your customer account"}</p>
+      <main className="min-h-[75vh] bg-black px-3 py-5 pb-32 text-white sm:px-5 sm:py-8">
+        <section className="mx-auto w-full max-w-3xl overflow-hidden rounded-[22px] border border-white/15 bg-black">
+          <div className="flex items-center justify-between px-3 pt-3 sm:px-4">
+            <h1 className="text-[15px] font-bold tracking-tight text-white">My Account</h1>
+            <Link href="/more" aria-label="Account settings" className="flex size-8 items-center justify-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white">
+              <Settings size={17} />
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-3 px-3 pb-3 pt-2 sm:px-4">
+            <span className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-[#F3E7E8] text-[20px] font-semibold text-[#963846]">
+              {initials}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-[14px] font-bold leading-5 text-white">Welcome back, {displayName}!</h2>
+              <p className="text-[11px] text-white/65">{customer.user.email || "Customer account"}</p>
             </div>
-            <div className="grid gap-3 p-5 sm:grid-cols-2 sm:p-7">
-              <Link href="/orders" className="group flex min-h-[94px] items-center gap-3 rounded-2xl border border-[#E2EADF] bg-white p-4 transition hover:border-[#AFC9B1] hover:bg-[#FAFCF9]">
-                <span className="flex size-11 items-center justify-center rounded-xl bg-[#EAF3E6] text-[#315F35]"><ShoppingBag size={20}/></span>
-                <span className="min-w-0 flex-1"><strong className="block text-sm font-extrabold text-[#30251F]">My Orders</strong><small className="mt-1 block text-[10px] text-[#81796F]">Track orders and view receipts</small></span><ChevronRight size={17} className="text-[#839184] transition group-hover:translate-x-0.5"/>
-              </Link>
-              <Link href="/kits" className="group flex min-h-[94px] items-center gap-3 rounded-2xl border border-[#E8DFD1] bg-white p-4 transition hover:border-[#D9C69B] hover:bg-[#FFFEFA]">
-                <span className="flex size-11 items-center justify-center rounded-xl bg-[#FAF2DE] text-[#8A6D31]"><Package size={20}/></span>
-                <span className="min-w-0 flex-1"><strong className="block text-sm font-extrabold text-[#30251F]">Browse Kits</strong><small className="mt-1 block text-[10px] text-[#81796F]">Shop everyday grocery essentials</small></span><ChevronRight size={17} className="text-[#839184] transition group-hover:translate-x-0.5"/>
-              </Link>
+            <span className="shrink-0 rounded-full bg-[#06351F] px-2.5 py-1 text-[10px] font-semibold text-[#16C76A]">Active</span>
+          </div>
+
+          <div className="grid grid-cols-3 px-2 pb-3 pt-1">
+            <Link href="/orders" className="rounded-lg py-2 text-center transition hover:bg-white/[0.04]">
+              <strong className="block text-[18px] font-bold tabular-nums text-white">{String(orders.length).padStart(2, "0")}</strong>
+              <span className="mt-2 block text-[11px] text-white/75">Orders</span>
+            </Link>
+            <Link href="/account?section=addresses" className="rounded-lg py-2 text-center transition hover:bg-white/[0.04]">
+              <strong className="block text-[18px] font-bold tabular-nums text-white">00</strong>
+              <span className="mt-2 block text-[11px] text-white/75">Addresses</span>
+            </Link>
+            <Link href="/account?section=wishlist" className="rounded-lg py-2 text-center transition hover:bg-white/[0.04]">
+              <strong className="block text-[18px] font-bold tabular-nums text-white">00</strong>
+              <span className="mt-2 block text-[11px] text-white/75">Wishlist</span>
+            </Link>
+          </div>
+
+          <div className="px-3 pb-2 sm:px-4">
+            <div className="space-y-0.5">
+              {accountRows.map(({ title, description, href, Icon }) => (
+                <Link key={title} href={href} className="group flex min-h-[51px] items-center gap-3 rounded-lg py-1.5 transition hover:bg-white/[0.045]">
+                  <span className="flex w-[17px] shrink-0 items-center justify-center text-[#A83D50]">
+                    <Icon size={17} strokeWidth={1.8} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block text-[13px] font-bold leading-[18px] text-white/90">{title}</strong>
+                    <small className="block text-[10px] leading-[15px] text-white/65">{description}</small>
+                  </span>
+                  <ChevronRight size={17} className="shrink-0 text-white/80 transition group-hover:translate-x-0.5" />
+                </Link>
+              ))}
+
+              <a href="https://wa.me/918962531603" target="_blank" rel="noopener noreferrer" className="group flex min-h-[51px] items-center gap-3 rounded-lg py-1.5 transition hover:bg-white/[0.045]">
+                <span className="flex w-[17px] shrink-0 items-center justify-center text-[#A83D50]"><Headset size={17} strokeWidth={1.8} /></span>
+                <span className="min-w-0 flex-1">
+                  <strong className="block text-[13px] font-bold leading-[18px] text-white/90">Help &amp; Support</strong>
+                  <small className="block text-[10px] leading-[15px] text-white/65">We are here to help</small>
+                </span>
+                <ChevronRight size={17} className="shrink-0 text-white/80 transition group-hover:translate-x-0.5" />
+              </a>
+
+              <button type="button" disabled={busy} onClick={handleSignOut} className="group flex min-h-[51px] w-full items-center gap-3 rounded-lg py-1.5 text-left transition hover:bg-white/[0.045] disabled:opacity-60">
+                <span className="flex w-[17px] shrink-0 items-center justify-center text-[#A83D50]"><LogOut size={17} strokeWidth={1.8} /></span>
+                <span className="min-w-0 flex-1">
+                  <strong className="block text-[13px] font-bold leading-[18px] text-white/90">{busy ? "Signing out…" : "Logout"}</strong>
+                  <small className="block text-[10px] leading-[15px] text-white/65">Sign out of your account</small>
+                </span>
+                <ChevronRight size={17} className="shrink-0 text-white/80" />
+              </button>
             </div>
-            <div className="border-t border-[#F0ECE5] px-5 py-5 sm:px-7">
-              <div className="mb-3 flex items-center justify-between"><div><h2 className="text-sm font-black text-[#30251F]">Recent orders</h2><p className="mt-1 text-[10px] text-[#81796F]">Your latest activity</p></div><Link href="/orders" className="text-[10px] font-extrabold text-[#315F35]">View all</Link></div>
-              {orders.length ? <div className="space-y-2">{orders.map((order) => <Link key={order.id} href="/orders" className="flex items-center gap-3 rounded-xl border border-[#EEE9E1] p-3 transition hover:bg-[#FCFBF8]"><span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#F5F2EA] text-[#766B5A]"><ShoppingBag size={16}/></span><span className="min-w-0 flex-1"><strong className="block text-[11px] font-extrabold text-[#30251F]">Order #{order.id.slice(0,8).toUpperCase()}</strong><small className="mt-1 block text-[9px] text-[#81796F]">{order.items?.length || 0} items · {new Date(order.created_at).toLocaleDateString("en-IN")}</small></span><span className="text-right"><strong className="block text-[11px] font-black text-[#315F35]">{formatPrice(order.subtotal)}</strong><small className={"mt-1 inline-block rounded-full px-2 py-1 text-[8px] font-bold " + (statusTone[order.status] || "bg-gray-100 text-gray-700")}>{statusLabel[order.status] || order.status}</small></span></Link>)}</div> : <div className="rounded-xl bg-[#FAF8F3] px-4 py-5 text-center"><Clock3 size={20} className="mx-auto text-[#9A8D78]"/><p className="mt-2 text-xs font-bold text-[#5E574E]">No orders yet</p><p className="mt-1 text-[10px] text-[#81796F]">Your completed checkout enquiries will appear here.</p></div>}
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F0ECE5] bg-[#FCFBF8] px-5 py-4 sm:px-7">
-              <span className="text-[9px] text-[#8B8378]">Signed in securely with email and password</span>
-              <button type="button" disabled={busy} onClick={handleSignOut} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#E8DFD1] bg-white px-3 text-[10px] font-extrabold text-[#8C5555] disabled:opacity-60"><LogOut size={14}/> {busy ? "Signing out…" : "Sign out"}</button>
-            </div>
-          </section>
-        </div>
+          </div>
+        </section>
       </main>
     );
   }
