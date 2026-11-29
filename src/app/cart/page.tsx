@@ -7,7 +7,7 @@ import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, Truck, ShieldCheck, Chevro
 
 import { useCart } from "@/context/CartContext";
 import { kits } from "@/data/kits";
-import { createCustomerOrder, getValidCustomerSession } from "@/lib/customer-account";
+import { createCustomerOrder, getValidCustomerSession } from "@/lib/customer-orders";
 
 const WHATSAPP_NUMBER = "918962531603";
 
