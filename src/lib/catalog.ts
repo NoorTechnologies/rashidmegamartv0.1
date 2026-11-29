@@ -91,8 +91,8 @@ async function readTable<T>(path: string): Promise<T[]> {
   return response.json() as Promise<T[]>;
 }
 
-export async function getStoreCatalog(): Promise<{ kits: GroceryKit[]; categories: StoreCategory[]; products: StoreProduct[] }> {
-  const [databaseKits, databaseItems, categories, databaseProducts] = await Promise.all([
+async function getStoreKitData(): Promise<{ kits: GroceryKit[]; categories: StoreCategory[] }> {
+  const [databaseKits, databaseItems, categories] = await Promise.all([
     readTable<DatabaseKit>(
       "kits?select=id,name,subtitle,category_id,image,price,old_price,discount,description,is_featured,is_available&is_available=eq.true&order=created_at.asc"
     ),
@@ -102,13 +102,9 @@ export async function getStoreCatalog(): Promise<{ kits: GroceryKit[]; categorie
     readTable<DatabaseCategory>(
       "categories?select=id,name,image,description,href,sort_order&is_active=eq.true&order=sort_order.asc"
     ),
-    readTable<DatabaseProduct>(
-      "products?select=id,name,brand,category_id,pack_size,price,old_price,image,description,is_featured,is_best_seller,is_available,stock&is_available=eq.true&order=created_at.asc"
-    ),
   ]);
 
   const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
-  const categoryImages = new Map(categories.map((category) => [category.id, category.image]));
   const itemsByKit = new Map<string, DatabaseKitItem[]>();
 
   for (const item of databaseItems) {
@@ -134,6 +130,20 @@ export async function getStoreCatalog(): Promise<{ kits: GroceryKit[]; categorie
     isAvailable: Boolean(kit.is_available),
   }));
 
+  return { kits, categories };
+}
+
+export async function getStoreCatalog(): Promise<{ kits: GroceryKit[]; categories: StoreCategory[]; products: StoreProduct[] }> {
+  const [storeData, databaseProducts] = await Promise.all([
+    getStoreKitData(),
+    readTable<DatabaseProduct>(
+      "products?select=id,name,brand,category_id,pack_size,price,old_price,image,description,is_featured,is_best_seller,is_available,stock&is_available=eq.true&order=created_at.asc"
+    ),
+  ]);
+
+  const categoryNames = new Map(storeData.categories.map((category) => [category.id, category.name]));
+  const categoryImages = new Map(storeData.categories.map((category) => [category.id, category.image]));
+
   const products: StoreProduct[] = databaseProducts
     .filter((product) => !product.category_id || categoryNames.has(product.category_id))
     .map((product) => ({
@@ -153,11 +163,11 @@ export async function getStoreCatalog(): Promise<{ kits: GroceryKit[]; categorie
       stock: product.stock,
     }));
 
-  return { kits, categories, products };
+  return { ...storeData, products };
 }
 
 export async function getStoreKits(): Promise<GroceryKit[]> {
-  return (await getStoreCatalog()).kits;
+  return (await getStoreKitData()).kits;
 }
 
 export async function getStoreKitById(id: string): Promise<GroceryKit | undefined> {
