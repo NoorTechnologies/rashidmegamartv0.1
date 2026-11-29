@@ -60,8 +60,8 @@ export default function CartPage() {
     [pricedItems]
   );
 
-  const completeVerifiedOrder = async (session: CustomerSession) => {
-    const cleanName = customerName.trim();
+  const completeVerifiedOrder = async (session: CustomerSession, nameOverride?: string) => {
+    const cleanName = (nameOverride ?? customerName).trim();
     const cleanPhone = phone.replace(/\D/g, "");
     const cleanAddress = address.trim();
     const cleanInstructions = specialInstructions.trim();
@@ -132,8 +132,8 @@ export default function CartPage() {
     }
   };
 
-  const validateCheckout = () => {
-    const cleanName = customerName.trim();
+  const validateCheckout = (nameOverride?: string) => {
+    const cleanName = (nameOverride ?? customerName).trim();
     const cleanPhone = phone.replace(/\D/g, "");
     if (cleanName.length < 2) {
       setFormError("Please enter your name.");
@@ -157,16 +157,18 @@ export default function CartPage() {
   const handleWhatsAppEnquiry = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError("");
-    if (!validateCheckout()) return;
 
     const session = await getValidCustomerSession().catch(() => null);
     if (!session) {
       window.location.assign("/account?next=/cart");
       return;
     }
+
     const savedName = String(session.user.user_metadata?.full_name ?? "").trim();
+    const checkoutName = customerName.trim() || savedName;
     if (savedName && !customerName.trim()) setCustomerName(savedName);
-    await completeVerifiedOrder(session);
+    if (!validateCheckout(checkoutName)) return;
+    await completeVerifiedOrder(session, checkoutName);
   };
 
   if (!isLoaded) {
