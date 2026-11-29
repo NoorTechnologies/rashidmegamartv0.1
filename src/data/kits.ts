@@ -9,6 +9,7 @@ export interface GroceryKit {
   oldPrice?: number;
   discount?: string;
   items: string[];
+  itemDetails?: Array<{ name: string; quantity: string | null; unitPrice: number | null }>;
   description: string;
   isFeatured?: boolean;
   isAvailable: boolean;
