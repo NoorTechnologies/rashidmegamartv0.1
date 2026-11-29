@@ -17,7 +17,7 @@ export async function GET(req:NextRequest){
  if(!URL||!KEY)return NextResponse.json({error:"Admin service is not configured."},{status:503});
  const s=await authorized(req);if(!s){const res=NextResponse.json({authenticated:false},{status:401});clear(res);return res;}
  if(req.nextUrl.searchParams.get("check")==="1"){const res=NextResponse.json({authenticated:true,email:s.user.email||""});cookie(res,s);return res;}
- const [kr,ir,or,cr]=await Promise.all([rest("kits?select=*&order=updated_at.desc",s),rest("kit_items?select=id,kit_id,item_name,quantity,sort_order&order=sort_order.asc",s),rest("customer_orders?select=id,customer_name,phone,subtotal,payment_preference,status,created_at,items&order=created_at.desc&limit=100",s),rest("categories?select=id,name,is_active&order=name.asc",s)]);
+ const [kr,ir,or,cr]=await Promise.all([rest("kits?select=*&order=updated_at.desc",s),rest("kit_items?select=id,kit_id,item_name,quantity,sort_order&order=sort_order.asc",s),rest("customer_orders?select=id,customer_name,phone,delivery_address,subtotal,payment_preference,status,created_at,items&order=created_at.desc&limit=100",s),rest("categories?select=id,name,is_active&order=name.asc",s)]);
  for(const r of [kr,ir,or,cr])if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});
  const [kits,items,orders,categories]=await Promise.all([kr.json(),ir.json(),or.json(),cr.json()]);
  const res=NextResponse.json({authenticated:true,kits:kits.map((k:Record<string,unknown>)=>({...k,items:items.filter((i:Record<string,unknown>)=>i.kit_id===k.id)})),orders,categories});
