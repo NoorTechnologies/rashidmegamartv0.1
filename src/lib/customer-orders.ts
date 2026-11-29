@@ -75,14 +75,6 @@ export async function getValidCustomerSession() {
 }
 
 
-export async function getValidCustomerSession() {
-  const current = getCustomerSession();
-  if (!current) return null;
-  if (current.expires_at > Math.floor(Date.now() / 1000) + 60) return current;
-  return refreshCustomerSession();
-}
-
-
 export async function customerRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   ensureConfig();
   let session = await getValidCustomerSession();
