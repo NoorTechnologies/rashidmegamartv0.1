@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { Plus, ShoppingCart, Trash2 } from "lucide-react";
 import type { GroceryKit } from "@/data/kits";
-import { kits } from "@/data/kits";
 import { estimateGroceryLine, isValidGroceryQuantity } from "@/data/grocery-rates";
 import { useCart } from "@/context/CartContext";
 import { useSiteLanguage, toEnglishCatalogue, toHinglishCatalogue } from "@/components/LanguageProvider";
@@ -32,7 +31,7 @@ export default function KitCustomizer({ kit }: { kit: GroceryKit }) {
   const [newItem, setNewItem] = useState("");
   const [newQuantity, setNewQuantity] = useState("1 kg");
   const [error, setError] = useState("");
-  const catalog = useMemo(() => Array.from(new Set(kits.flatMap((entry) => entry.items.map((line) => splitKitLine(line).name)))).sort((a, b) => a.localeCompare(b)), []);
+  const catalog = useMemo(() => Array.from(new Set(kit.items.map((line) => splitKitLine(line).name))).sort((a, b) => a.localeCompare(b)), [kit.items]);
   const allLines = [...contents, ...additions];
   const estimates = allLines.map((line) => estimateGroceryLine(line.name, line.quantity));
   const formatRate = (amount: number | null) => amount === null ? "Pending" : "₹" + amount.toLocaleString("en-IN", { maximumFractionDigits: 2 });
