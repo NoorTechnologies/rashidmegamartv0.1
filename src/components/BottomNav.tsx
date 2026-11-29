@@ -13,7 +13,6 @@ const navItems = [
   { label: "More", href: "/more", icon: Menu },
 ];
 
-const burgundy = "#800020";
 
 export default function BottomNav() {
   const pathname = usePathname();
