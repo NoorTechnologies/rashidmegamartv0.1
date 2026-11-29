@@ -1,66 +1,36 @@
 import Link from "next/link";
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft, FileText, ShoppingBag, ShieldCheck, Truck } from "lucide-react";
 
-const sections = [
-  {
-    title: "Using this website",
-    body: "You may browse our products, explore grocery kits and contact us for shopping enquiries. Please use the website lawfully and provide accurate information when contacting the store.",
-  },
-  {
-    title: "Products, prices and availability",
-    body: "Product listings, images, prices and availability are provided for general information and may change. Your order is subject to confirmation by Rashid Mega Mart, including the final price, quantity and availability.",
-  },
-  {
-    title: "Orders and confirmation",
-    body: "Sending an enquiry or cart message does not by itself mean that an order has been accepted. We will confirm the order details with you before it is treated as confirmed.",
-  },
-  {
-    title: "Payments, delivery and collection",
-    body: "Please confirm the available payment method, delivery or collection arrangements, applicable charges and expected timing with the store before completing your purchase. Do not share an OTP, card PIN or banking password with anyone.",
-  },
-  {
-    title: "Cancellations, returns and product concerns",
-    body: "If you need to change or cancel an order, or have a concern about a product, contact the store as soon as possible. Any return, replacement or refund request will be discussed with you based on the product and applicable requirements.",
-  },
-  {
-    title: "Website content and updates",
-    body: "We try to keep website information useful and up to date, but occasional errors or changes may occur. We may update products, content or these terms when needed.",
-  },
+const sections=[
+ {title:"Website use",body:"You may browse grocery kits, manage your cart, create a customer account and contact Rashid Mega Mart for shopping support. Use the website lawfully and provide accurate information."},
+ {title:"Customer accounts",body:"Order placement and order history features require an email address and password account. Keep your password confidential and notify the store if you believe your account has been accessed without permission. Do not use another person's account."},
+ {title:"Products, prices and availability",body:"Product images, descriptions, prices and availability are provided for general guidance and may change. Customised kits or extra items may require separate price confirmation. The final item list and amount are confirmed by the store."},
+ {title:"Orders and store approval",body:"Submitting checkout details saves an order enquiry and opens WhatsApp so you can communicate with the store. It does not by itself mean that the store has accepted the order. An order becomes confirmed only after Rashid Mega Mart checks availability and confirms the details with you."},
+ {title:"Payments",body:"Cash on Delivery and UPI on Delivery may be offered subject to confirmation by the store. The payment preference selected at checkout is not a payment receipt or guarantee that a method is available. Never share a UPI PIN, card PIN, banking password or OTP."},
+ {title:"Delivery",body:"Free delivery is available up to 5 km. Delivery beyond that distance, delivery timing and any applicable charges depend on the address and store confirmation. Please review the Shipping & Delivery Policy before placing an order."},
+ {title:"Cancellations, returns and refunds",body:"If you need to change or cancel an order, or report a damaged, incorrect or missing item, contact the store promptly. Requests are reviewed according to the product and order details; a request does not automatically guarantee a return or refund. See our Returns & Refunds Policy."},
+ {title:"Changes to the website or terms",body:"We may update product listings, website features and these terms when required. The latest version of the terms will be available on this page."},
 ];
 
-export default function TermsAndConditionsPage() {
-  return (
-    <main className="min-h-screen bg-[#FAF7EF] px-4 py-10 text-[#202124] sm:px-6 sm:py-14">
-      <article className="mx-auto max-w-3xl">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#800020] transition hover:text-[#800020]">
-          <ArrowLeft size={16} /> Back to Home
-        </Link>
-        <div className="mt-8 rounded-3xl border border-[#800020]/10 bg-white p-6 shadow-[0_16px_50px_rgba(70,40,30,0.05)] sm:p-10">
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-[#F1EBDD] text-[#800020]">
-            <FileText size={24} />
-          </div>
-          <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.16em] text-[#806000]">Rashid Mega Mart</p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-[#800020] sm:text-4xl">Terms & Conditions</h1>
-          <p className="mt-3 text-sm leading-7 text-[#686868]">
-            These terms explain the basic conditions for browsing our website and placing shopping enquiries with Rashid Mega Mart.
-          </p>
-          <div className="mt-8 space-y-7">
-            {sections.map((section, index) => (
-              <section key={section.title} className="border-t border-[#800020]/10 pt-6">
-                <h2 className="text-base font-extrabold text-[#202124]">{index + 1}. {section.title}</h2>
-                <p className="mt-2 text-sm leading-7 text-[#686868]">{section.body}</p>
-              </section>
-            ))}
-          </div>
-          <div className="mt-8 rounded-2xl bg-[#FAF0C8]/70 p-5">
-            <h2 className="text-sm font-extrabold text-[#202124]">Need help with an order?</h2>
-            <p className="mt-2 text-sm leading-6 text-[#686868]">Talk to our team before confirming your purchase.</p>
-            <a href="https://wa.me/918962531603" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-[#168447] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#168447]">
-              WhatsApp: +91 89625 31603
-            </a>
-          </div>
-        </div>
-      </article>
-    </main>
-  );
+export const metadata={title:"Terms & Conditions",description:"Terms for customer accounts, grocery orders, payment and delivery at Rashid Mega Mart."};
+
+export default function TermsAndConditionsPage(){
+ return <main className="min-h-screen bg-[#FAF7EF] px-4 py-8 pb-32 sm:px-6 sm:py-12 text-[#202124]">
+  <article className="mx-auto max-w-3xl">
+   <Link href="/more" className="inline-flex items-center gap-2 text-xs font-bold text-[#315F35]"><ArrowLeft size={15}/> Back to Help</Link>
+   <div className="mt-6 overflow-hidden rounded-[28px] border border-[#E8DFD1] bg-white shadow-[0_18px_55px_rgba(48,37,31,0.06)]">
+    <div className="bg-[linear-gradient(135deg,#315F35,#168447)] p-6 text-white sm:p-9">
+     <span className="flex size-12 items-center justify-center rounded-2xl bg-white/15"><FileText size={24}/></span>
+     <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70">Rashid Mega Mart · Store terms</p>
+     <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Terms & Conditions</h1>
+     <p className="mt-3 max-w-xl text-sm leading-6 text-white/80">Please review these terms before creating an account or submitting an order enquiry.</p>
+    </div>
+    <div className="p-5 sm:p-9">
+     <div className="grid gap-3 sm:grid-cols-3">{[{icon:ShoppingBag,title:"Orders"},{icon:ShieldCheck,title:"Accounts"},{icon:Truck,title:"Delivery"}].map(({icon:Icon,title})=><div key={title} className="flex items-center gap-2 rounded-xl bg-[#F5F7F1] p-3 text-xs font-bold text-[#315F35]"><Icon size={17}/>{title}</div>)}</div>
+     <div className="mt-7 space-y-6">{sections.map((section,index)=><section key={section.title} className="border-t border-[#EEE8DF] pt-5"><h2 className="text-sm font-extrabold text-[#30251F] sm:text-base">{index+1}. {section.title}</h2><p className="mt-2 text-sm leading-7 text-[#716B62]">{section.body}</p></section>)}</div>
+     <div className="mt-8 flex flex-wrap gap-3"><Link href="/returns-refunds" className="text-xs font-bold text-[#168447] underline underline-offset-4">Returns & Refunds</Link><Link href="/delivery-policy" className="text-xs font-bold text-[#168447] underline underline-offset-4">Shipping & Delivery</Link></div>
+    </div>
+   </div>
+  </article>
+ </main>;
 }
