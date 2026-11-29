@@ -10,7 +10,7 @@ import { useSiteLanguage, toEnglishCatalogue, toHinglishCatalogue } from "@/comp
 type KitLine = { name: string; quantity: string };
 
 function splitKitLine(value: string): KitLine {
-  const match = value.match(/^(.+?)\\s*[-–]\\s*(.+)$/);
+  const match = value.match(/^(.+?)\s*[-–]\s*(.+)$/);
   return match ? { name: match[1].trim(), quantity: match[2].trim() } : { name: value.trim(), quantity: "1" };
 }
 
