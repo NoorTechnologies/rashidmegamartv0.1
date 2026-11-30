@@ -580,7 +580,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         }
         const record = records.get(attribute);
         const original = record && current === record.translated ? record.original : current;
-        const translated = nextLanguage === "en" ? original : translateText(original, nextLanguage === "hi" ? hindiTranslations : hinglishTranslations);
+        const translated = nextLanguage === "en" ? original : translateText(original, hindiTranslations);
         records.set(attribute, { original, translated });
         if (current !== translated) element.setAttribute(attribute, translated);
       }
