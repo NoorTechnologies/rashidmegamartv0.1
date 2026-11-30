@@ -1,14 +1,10 @@
 "use client";
 
-import { useSiteLanguage, toEnglishCatalogue, toHinglishCatalogue } from "@/components/LanguageProvider";
+import { useSiteLanguage, toEnglishCatalogue } from "@/components/LanguageProvider";
 
 export default function LocalizedKitCopy({ value }: { value: string }) {
   const language = useSiteLanguage();
-  const localized = language === "en"
-    ? toEnglishCatalogue(value)
-    : language === "hinglish"
-      ? toHinglishCatalogue(value)
-      : value;
+  const localized = language === "en" ? toEnglishCatalogue(value) : value;
 
   return <>{localized}</>;
 }
