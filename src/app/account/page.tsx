@@ -564,88 +564,84 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="relative isolate min-h-[78vh] overflow-hidden bg-[#F6F4EC] px-3 py-6 pb-32 sm:px-6 sm:py-12">
+    <main className="relative isolate min-h-[calc(100svh-76px)] overflow-hidden bg-[linear-gradient(145deg,#FBF8F0_0%,#F5F0E5_46%,#EEF3E9_100%)] px-3 pb-28 pt-4 sm:px-4">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -left-28 top-10 size-80 rounded-full bg-[#D9EBDD]/70 blur-3xl"/>
-        <div className="absolute -right-24 top-28 size-96 rounded-full bg-[#F5E8C9]/65 blur-3xl"/>
-        <div className="absolute bottom-0 left-1/3 size-72 rounded-full bg-[#E4EBDD]/60 blur-3xl"/>
-        <div className="absolute inset-0 opacity-[0.18]" style={{backgroundImage:"radial-gradient(#8FAE94 0.7px, transparent 0.7px)",backgroundSize:"19px 19px"}}/>
+        <div className="absolute -left-24 -top-24 size-64 rounded-full bg-[#E8D9B9]/45 blur-3xl"/>
+        <div className="absolute -right-24 top-40 size-72 rounded-full bg-[#D9E9D8]/70 blur-3xl"/>
+        <div className="absolute bottom-10 left-1/4 size-52 rounded-full bg-white/70 blur-3xl"/>
       </div>
-      <div className="mx-auto max-w-5xl">
-        <Link href="/" className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/65 px-4 py-2 text-xs font-bold text-[#315F35] shadow-sm backdrop-blur-xl transition hover:bg-white">
-          <ArrowLeft size={15}/> Back to shopping
-        </Link>
-        <section className="relative grid overflow-hidden rounded-[30px] border border-white/85 bg-white/45 shadow-[0_28px_90px_rgba(43,65,43,.13)] backdrop-blur-2xl lg:grid-cols-[.92fr_1.08fr]">
-          <div className="relative flex min-h-[260px] flex-col justify-between overflow-hidden bg-[linear-gradient(145deg,rgba(12,76,43,.97),rgba(22,132,71,.92)_58%,rgba(55,120,74,.91))] px-6 py-7 text-white sm:px-9 sm:py-9 lg:min-h-[640px] lg:px-11 lg:py-11">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-20 size-80 rounded-full border border-white/10 shadow-[0_0_0_28px_rgba(255,255,255,.035),0_0_0_62px_rgba(255,255,255,.025)]"/>
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-20 size-72 rounded-full bg-[#B7DDB9]/10 blur-2xl"/>
-            <div className="relative z-10 flex items-center justify-between gap-3">
-              <div className="rounded-[22px] border border-white/75 bg-white px-4 py-3 shadow-[0_14px_38px_rgba(0,0,0,.16)] sm:px-5 sm:py-4">
-                <Image src="/images/logo.png" alt="Rashid Mega Mart original logo" width={220} height={112} priority className="h-[62px] w-[150px] object-contain sm:h-[86px] sm:w-[190px]"/>
+      <div className="mx-auto w-full max-w-[440px]">
+        <div className="mb-3 flex items-center justify-between">
+          <Link href="/" aria-label="Back to Rashid Mega Mart home" className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/65 px-3 py-2 text-[10px] font-bold text-[#456348] shadow-sm backdrop-blur-xl">
+            <ArrowLeft size={13}/> Back to store
+          </Link>
+          <span className="rounded-full border border-[#DDE7D8] bg-white/55 px-2.5 py-1.5 text-[8px] font-black tracking-[.15em] text-[#628066]">REWA · INDIA</span>
+        </div>
+
+        <section className="overflow-hidden rounded-[27px] border border-white/90 bg-white/55 shadow-[0_18px_55px_rgba(68,67,43,.13),inset_0_1px_0_rgba(255,255,255,.95)] backdrop-blur-2xl">
+          <div className="relative overflow-hidden bg-[linear-gradient(125deg,#FFFDF7_0%,#F7F2E7_55%,#EAF2E7_100%)] px-5 pb-4 pt-4">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 size-48 rounded-full border border-white/80 shadow-[0_0_0_20px_rgba(255,255,255,.22),0_0_0_42px_rgba(255,255,255,.14)]"/>
+            <div className="relative z-10 flex items-center gap-3">
+              <div className="flex size-[76px] shrink-0 items-center justify-center rounded-[19px] border border-white bg-white/90 p-2 shadow-[0_8px_22px_rgba(70,77,53,.10)]">
+                <Image src="/images/logo.png" alt="Rashid Mega Mart" width={160} height={100} priority className="h-full w-full object-contain"/>
               </div>
-              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[9px] font-extrabold tracking-[.18em] text-white/90 backdrop-blur-md">REWA · INDIA</span>
-            </div>
-            <div className="relative z-10 mt-8 max-w-md lg:mt-0">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[9px] font-extrabold tracking-[.17em] text-[#E4F4E5] backdrop-blur-md">
-                <span className="size-1.5 rounded-full bg-[#C7F0A9] shadow-[0_0_12px_#C7F0A9]"/> FRESH · LOCAL · TRUSTED
-              </span>
-              <h1 className="mt-4 max-w-sm text-[clamp(2rem,5vw,3.65rem)] font-black leading-[1.02] tracking-[-.065em] text-white">
-                Good groceries.<br/><span className="text-[#D5EBCB]">A better day.</span>
-              </h1>
-              <p className="mt-4 max-w-sm text-[13px] leading-6 text-white/75 sm:text-sm">Your everyday essentials, thoughtfully packed and brought closer to home.</p>
-            </div>
-            <div className="relative z-10 mt-8 flex flex-wrap items-center gap-2 text-[10px] font-semibold text-white/80 lg:mt-0">
-              <span className="rounded-full border border-white/15 bg-white/10 px-3 py-2">Rewa delivery</span>
-              <span className="rounded-full border border-white/15 bg-white/10 px-3 py-2">Easy ordering</span>
-              <span className="rounded-full border border-white/15 bg-white/10 px-3 py-2">Store support</span>
+              <div className="min-w-0">
+                <p className="text-[8px] font-black tracking-[.18em] text-[#6D8C6D]">FRESH · LOCAL · TRUSTED</p>
+                <h1 className="mt-1 text-[23px] font-black leading-[1.02] tracking-[-.06em] text-[#253D2B]">Good food.<br/><span className="text-[#168447]">Good every day.</span></h1>
+                <p className="mt-1.5 text-[10px] leading-4 text-[#7C8577]">Everyday groceries, closer to home.</p>
+              </div>
             </div>
           </div>
 
-          <div className="relative flex items-center justify-center p-3 sm:p-7 lg:p-10">
-            <div className="w-full max-w-[430px] rounded-[26px] border border-white/90 bg-white/75 p-5 shadow-[0_18px_55px_rgba(42,60,43,.09)] backdrop-blur-2xl sm:p-8">
-              <div className="mb-6">
-                <div className="mb-4 flex size-11 items-center justify-center rounded-2xl border border-[#DDEBDD] bg-[linear-gradient(145deg,#F7FBF5,#EAF3E9)] text-[#168447] shadow-inner">
-                  {mode === "signin" ? <LockKeyhole size={21}/> : <UserRound size={21}/>}
+          <div className="px-4 pb-4 pt-4 sm:px-5">
+            <div className="mb-3">
+              <div className="flex items-center gap-2">
+                <span className="flex size-8 items-center justify-center rounded-xl border border-[#E1EBDD] bg-[#F0F6ED] text-[#168447]">
+                  {mode === "signin" ? <LockKeyhole size={16}/> : <UserRound size={16}/>}
+                </span>
+                <div>
+                  <p className="text-[8px] font-black tracking-[.16em] text-[#7B987B]">YOUR SHOPPING ACCOUNT</p>
+                  <h2 className="text-[21px] font-black leading-tight tracking-[-.05em] text-[#26352A]">{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
                 </div>
-                <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#6C9273]">YOUR RASHID MEGA MART ACCOUNT</p>
-                <h2 className="mt-2 text-[27px] font-black tracking-[-.055em] text-[#202B23] sm:text-[32px]">{mode === "signin" ? "Welcome back." : "Join the family."}</h2>
-                <p className="mt-2 text-xs leading-5 text-[#7B857C]">{mode === "signin" ? "Sign in to continue with your orders and saved details." : "Create your account and make everyday shopping simpler."}</p>
               </div>
-              <div className="grid grid-cols-2 rounded-2xl border border-[#E7EDE5] bg-[#F1F4EE] p-1">
-                <button type="button" onClick={() => {setMode("signin");setError("");setMessage("");}} className={"min-h-11 rounded-xl text-xs font-extrabold transition-all duration-300 "+(mode==="signin"?"bg-white text-[#176B3C] shadow-[0_4px_14px_rgba(37,77,43,.10)]":"text-[#818A80] hover:text-[#315F35]")}>Sign in</button>
-                <button type="button" onClick={() => {setMode("signup");setError("");setMessage("");}} className={"min-h-11 rounded-xl text-xs font-extrabold transition-all duration-300 "+(mode==="signup"?"bg-white text-[#176B3C] shadow-[0_4px_14px_rgba(37,77,43,.10)]":"text-[#818A80] hover:text-[#315F35]")}>Create account</button>
-              </div>
-              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-                {mode === "signup" && <label className="block text-[11px] font-bold text-[#3E4B40]">Full name
-                  <span className="relative mt-1.5 block"><UserRound className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9AA69B]" size={17}/><input required minLength={2} maxLength={80} autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name" className="min-h-12 w-full rounded-xl border border-[#E3EAE1] bg-white/90 pl-11 pr-3 text-sm text-[#26352A] outline-none transition placeholder:text-[#A6AEA5] focus:border-[#65A879] focus:bg-white focus:ring-4 focus:ring-[#168447]/10"/></span>
-                </label>}
-                <label className="block text-[11px] font-bold text-[#3E4B40]">Email address
-                  <span className="relative mt-1.5 block"><Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9AA69B]" size={17}/><input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="min-h-12 w-full rounded-xl border border-[#E3EAE1] bg-white/90 pl-11 pr-3 text-sm text-[#26352A] outline-none transition placeholder:text-[#A6AEA5] focus:border-[#65A879] focus:bg-white focus:ring-4 focus:ring-[#168447]/10"/></span>
-                </label>
-                <label className="block text-[11px] font-bold text-[#3E4B40]">Password
-                  <span className="relative mt-1.5 block"><LockKeyhole className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9AA69B]" size={17}/><input required minLength={8} type={showPassword?"text":"password"} autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters" className="min-h-12 w-full rounded-xl border border-[#E3EAE1] bg-white/90 pl-11 pr-12 text-sm text-[#26352A] outline-none transition placeholder:text-[#A6AEA5] focus:border-[#65A879] focus:bg-white focus:ring-4 focus:ring-[#168447]/10"/><button type="button" aria-label={showPassword?"Hide password":"Show password"} onClick={()=>setShowPassword(v=>!v)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#7C8C7E] transition hover:bg-[#EDF4EC] hover:text-[#176B3C]">{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></span>
-                </label>
-                {error && <p role="alert" className="rounded-xl border border-red-100 bg-red-50/90 px-3 py-2.5 text-xs leading-5 text-red-700">{error}</p>}
-                {message && <p role="status" className="rounded-xl border border-[#DCEBDD] bg-[#F0F7EF] px-3 py-2.5 text-xs leading-5 text-[#315F35]">{message}</p>}
-                <button disabled={busy} className="group relative flex min-h-12 w-full items-center justify-center overflow-hidden rounded-xl bg-[linear-gradient(110deg,#176B3C,#168447_52%,#258D53)] px-4 text-sm font-extrabold text-white shadow-[0_9px_22px_rgba(22,132,71,.22)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_13px_28px_rgba(22,132,71,.3)] active:translate-y-0 disabled:cursor-wait disabled:opacity-60">
-                  <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full"/>
-                  <span className="relative">{busy?"Please wait…":mode==="signin"?"Sign in securely":"Create account"}</span>
-                </button>
-              </form>
-              <div className="mt-5 flex items-start gap-2 rounded-xl border border-[#E6EDE4] bg-[#F7FAF5]/90 px-3 py-2.5">
-                <ShieldCheck size={15} className="mt-0.5 shrink-0 text-[#398252]"/>
-                <p className="text-[10px] leading-4 text-[#788478]">Your account is protected by Supabase authentication. We never store your password on this website.</p>
-              </div>
-              <div className="mt-5 flex flex-col items-center gap-3 border-t border-[#E9EEE6] pt-4">
-                <Link href="/admin/login" className="group inline-flex items-center gap-2 rounded-full border border-[#DCE8DA] bg-white/80 px-4 py-2.5 text-[11px] font-extrabold text-[#496A4D] shadow-sm transition hover:-translate-y-0.5 hover:border-[#AFCDB1] hover:bg-[#F5FAF3] hover:text-[#176B3C]">
-                  <ShieldCheck size={15}/> Admin login <span className="text-[#A0B2A0] transition group-hover:translate-x-0.5">↗</span>
-                </Link>
-                <p className="text-center text-[9px] leading-4 text-[#9AA49A]">Private access for authorised store administrators only.</p>
-              </div>
+              <p className="mt-1.5 pl-10 text-[10px] leading-4 text-[#81897E]">{mode === "signin" ? "Sign in to view orders and shop with ease." : "A few details and you are ready to shop."}</p>
+            </div>
+
+            <div className="grid grid-cols-2 rounded-xl border border-[#E6EBDD] bg-[#F0F3EB] p-1">
+              <button type="button" onClick={() => {setMode("signin");setError("");setMessage("");}} className={"min-h-9 rounded-[9px] text-[11px] font-extrabold transition-all "+(mode==="signin"?"bg-white text-[#176B3C] shadow-[0_3px_10px_rgba(37,77,43,.10)]":"text-[#818A80]")}>Sign in</button>
+              <button type="button" onClick={() => {setMode("signup");setError("");setMessage("");}} className={"min-h-9 rounded-[9px] text-[11px] font-extrabold transition-all "+(mode==="signup"?"bg-white text-[#176B3C] shadow-[0_3px_10px_rgba(37,77,43,.10)]":"text-[#818A80]")}>Create account</button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
+              {mode === "signup" && <label className="block text-[10px] font-bold text-[#435044]">Full name
+                <span className="relative mt-1 block"><UserRound className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9AA69B]" size={15}/><input required minLength={2} maxLength={80} autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name" className="h-11 w-full rounded-xl border border-[#E2E9DE] bg-white/85 pl-9 pr-3 text-[16px] text-[#26352A] outline-none transition placeholder:text-[#A6AEA5] focus:border-[#78A981] focus:ring-4 focus:ring-[#168447]/10"/></span>
+              </label>}
+              <label className="block text-[10px] font-bold text-[#435044]">Email address
+                <span className="relative mt-1 block"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9AA69B]" size={15}/><input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="h-11 w-full rounded-xl border border-[#E2E9DE] bg-white/85 pl-9 pr-3 text-[16px] text-[#26352A] outline-none transition placeholder:text-[#A6AEA5] focus:border-[#78A981] focus:ring-4 focus:ring-[#168447]/10"/></span>
+              </label>
+              <label className="block text-[10px] font-bold text-[#435044]">Password
+                <span className="relative mt-1 block"><LockKeyhole className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9AA69B]" size={15}/><input required minLength={8} type={showPassword?"text":"password"} autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password" className="h-11 w-full rounded-xl border border-[#E2E9DE] bg-white/85 pl-9 pr-11 text-[16px] text-[#26352A] outline-none transition placeholder:text-[#A6AEA5] focus:border-[#78A981] focus:ring-4 focus:ring-[#168447]/10"/><button type="button" aria-label={showPassword?"Hide password":"Show password"} onClick={()=>setShowPassword(v=>!v)} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#7C8C7E] hover:bg-[#EDF4EC]">{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></span>
+              </label>
+              {error && <p role="alert" className="rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-[10px] leading-4 text-red-700">{error}</p>}
+              {message && <p role="status" className="rounded-lg border border-[#DCEBDD] bg-[#F0F7EF] px-3 py-2 text-[10px] leading-4 text-[#315F35]">{message}</p>}
+              <button disabled={busy} className="group relative flex h-11 w-full items-center justify-center overflow-hidden rounded-xl bg-[linear-gradient(105deg,#176B3C,#168447_55%,#299052)] px-4 text-[12px] font-extrabold text-white shadow-[0_7px_18px_rgba(22,132,71,.22)] transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60">
+                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full"/>
+                <span className="relative">{busy?"Please wait…":mode==="signin"?"Sign in securely":"Create account"}</span>
+              </button>
+            </form>
+
+            <div className="mt-3 flex items-center justify-center gap-1.5 text-[9px] text-[#819080]">
+              <ShieldCheck size={13} className="text-[#398252]"/> Secure sign-in · Your password stays protected
+            </div>
+            <div className="mt-3 border-t border-[#E7EDE3] pt-3 text-center">
+              <Link href="/admin/login" className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#D9E6D6] bg-white/85 px-4 text-[10px] font-extrabold text-[#456A4B] shadow-sm transition hover:border-[#AFCDB1] hover:text-[#176B3C]">
+                <ShieldCheck size={14}/> Admin login <span className="text-[#9AAA98]">↗</span>
+              </Link>
+              <p className="mt-1.5 text-[8px] text-[#9AA49A]">Authorised store administrators only</p>
             </div>
           </div>
         </section>
-        <p className="mt-5 text-center text-[9px] font-bold tracking-[.16em] text-[#93A08F]">RASHID MEGA MART <span className="px-1 text-[#B8C6B5]">·</span> FRESH · LOCAL · TRUSTED</p>
+        <p className="mt-3 text-center text-[8px] font-bold tracking-[.14em] text-[#9AA18F]">RASHID MEGA MART · REWA</p>
       </div>
     </main>
   );
