@@ -35,8 +35,8 @@ export default function BottomNav() {
             <Link href="/kits" aria-current={isActive("/kits") ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[12px] font-bold transition-all " + (isActive("/kits") ? "bg-white/90 text-[#800020] shadow-sm" : "text-[#800020]/75 hover:bg-white/65")}>
               <Package size={15} strokeWidth={2.2}/>Kits
             </Link>
-            <Link href="/cart" aria-label={`Open cart, ${totalItems} items`} aria-current={isActive("/cart") ? "page" : undefined} className="relative inline-flex h-10 items-center gap-2 rounded-full bg-[#800020] px-4 text-[12px] font-extrabold text-white shadow-lg shadow-[#800020]/20 transition-all hover:bg-[#69001A]">
-              <ShoppingCart size={16} strokeWidth={2.3} className="text-white"/>Cart
+            <Link href="/cart" aria-label={`Open cart, ${totalItems} items`} aria-current={isActive("/cart") ? "page" : undefined} className={"relative inline-flex h-10 items-center gap-2 rounded-full border px-3.5 text-[12px] font-extrabold transition-all " + (isActive("/cart") ? "border-[#800020]/15 bg-[#800020]/[0.08] text-[#800020] shadow-sm" : "border-transparent bg-white/25 text-[#800020]/80 hover:border-white/70 hover:bg-white/65")}>
+              <ShoppingCart size={16} strokeWidth={2.2} className="text-current"/>Cart
               {totalItems > 0 && <span className="flex min-w-5 items-center justify-center rounded-full bg-[#F2D27B] px-1.5 py-0.5 text-[10px] font-black text-[#443719]">{totalItems > 99 ? "99+" : totalItems}</span>}
             </Link>
             <Link href="/account" aria-current={isActive("/account") ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[12px] font-bold transition-all " + (isActive("/account") ? "bg-white/90 text-[#800020] shadow-sm" : "text-[#800020]/75 hover:bg-white/65")}>
@@ -60,8 +60,8 @@ export default function BottomNav() {
             <span className={"flex size-8 items-center justify-center rounded-full " + (isActive("/kits") ? "bg-[#800020]/[0.08] shadow-inner" : "")}><Package size={19} strokeWidth={2.05}/></span>
             <span className={"text-[10px] leading-none " + (isActive("/kits") ? "font-extrabold" : "font-semibold")}>Kits</span>
           </Link>
-          <Link href="/cart" aria-label={`Open cart, ${totalItems} items`} aria-current={isActive("/cart") ? "page" : undefined} className="relative mx-auto -mt-5 flex size-[58px] flex-col items-center justify-center rounded-[21px] border border-white/90 bg-[linear-gradient(145deg,#92002B,#65001B)] text-white shadow-[0_10px_24px_rgba(128,0,32,.28),inset_0_1px_0_rgba(255,255,255,.38)] ring-[5px] ring-[#FFFEFA]/75 transition-all active:scale-90">
-            <ShoppingCart size={23} strokeWidth={2.15} className="text-white"/><span className="mt-0.5 text-[9px] font-extrabold leading-none">Cart</span>
+          <Link href="/cart" aria-label={`Open cart, ${totalItems} items`} aria-current={isActive("/cart") ? "page" : undefined} className={"relative mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition-all active:scale-90 " + (isActive("/cart") ? "text-[#800020]" : "text-[#800020]/65")}>
+            <span className={"flex size-8 items-center justify-center rounded-full transition-colors " + (isActive("/cart") ? "bg-[#800020]/[0.09] shadow-inner" : "")}><ShoppingCart size={19} strokeWidth={2.05}/></span><span className={"text-[10px] leading-none " + (isActive("/cart") ? "font-extrabold" : "font-semibold")}>Cart</span>
             {totalItems > 0 && <span className="absolute -right-2 -top-2 flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-[#FFFEFA] bg-[#E4BD59] px-1 text-[9px] font-black text-[#493B1C] shadow-sm">{totalItems > 99 ? "99+" : totalItems}</span>}
           </Link>
           <Link href="/account" aria-current={isActive("/account") ? "page" : undefined} className={"mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition-all active:scale-90 " + (isActive("/account") ? "text-[#800020]" : "text-[#800020]/65")}>
