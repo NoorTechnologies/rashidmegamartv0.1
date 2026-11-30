@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, UserRound, ShoppingBag,
   Package, LogOut, ChevronRight, ShieldCheck, Clock3, MapPin,
-  Headset, Truck, CreditCard, Store
+  Headset, Truck, CreditCard, Store, Camera, UploadCloud, X
 } from "lucide-react";
 import {
   signInWithPassword, signUpWithPassword, getValidCustomerSession,
   signOutCustomer, customerRequest, updateCustomerProfile, getCustomerAddresses,
-  saveCustomerAddress, deleteCustomerAddress, setDefaultCustomerAddress,
+  saveCustomerAddress, deleteCustomerAddress, setDefaultCustomerAddress, updateCustomerAvatar,
   type CustomerSession, type CustomerOrder, type CustomerAddress, type CustomerAddressInput
 } from "@/lib/customer-orders";
 
@@ -51,6 +51,12 @@ export default function AccountPage() {
   const [profileBusy, setProfileBusy] = useState(false);
   const [profileMessage, setProfileMessage] = useState("");
   const [profileError, setProfileError] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
+  const [avatarMessage, setAvatarMessage] = useState("");
+  const [avatarDragging, setAvatarDragging] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [addressesOpen, setAddressesOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -77,6 +83,7 @@ export default function AccountPage() {
         setProfileName(savedName);
       }
       if (session?.user.user_metadata?.phone) setProfilePhone(String(session.user.user_metadata.phone));
+      if (typeof session?.user.user_metadata?.avatar_url === "string") setAvatarUrl(session.user.user_metadata.avatar_url);
       if (session?.user.id) {
         try {
           const savedAddresses = await getCustomerAddresses(session.user.id);
@@ -127,6 +134,42 @@ export default function AccountPage() {
       setError(reason instanceof Error ? reason.message : "We could not complete your request. Please try again.");
     } finally {
       setBusy(false);
+    }
+  }
+
+
+  async function handleAvatarFile(file?: File) {
+    if (!file) return;
+    setAvatarError("");
+    setAvatarMessage("");
+    setAvatarBusy(true);
+    try {
+      const updated = await updateCustomerAvatar(file);
+      setCustomer(updated);
+      const nextAvatar = updated.user.user_metadata?.avatar_url;
+      setAvatarUrl(typeof nextAvatar === "string" ? nextAvatar : null);
+      setAvatarMessage("Profile photo saved successfully.");
+    } catch (reason) {
+      setAvatarError(reason instanceof Error ? reason.message : "Photo upload failed. Please try again.");
+    } finally {
+      setAvatarBusy(false);
+      if (avatarInputRef.current) avatarInputRef.current.value = "";
+    }
+  }
+
+  async function handleAvatarRemove() {
+    setAvatarError("");
+    setAvatarMessage("");
+    setAvatarBusy(true);
+    try {
+      const updated = await updateCustomerAvatar(null);
+      setCustomer(updated);
+      setAvatarUrl(null);
+      setAvatarMessage("Profile photo removed.");
+    } catch (reason) {
+      setAvatarError(reason instanceof Error ? reason.message : "Photo could not be removed.");
+    } finally {
+      setAvatarBusy(false);
     }
   }
 
@@ -255,14 +298,40 @@ export default function AccountPage() {
           </div>
 
           <div className="flex items-center gap-3 px-3 pb-3 pt-2 sm:px-4">
-            <span className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-[#F3E7E8] text-[20px] font-semibold text-[#963846]">
-              {initials}
-            </span>
+            <div className="relative flex size-[58px] shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-[#F3E7E8] text-[20px] font-semibold text-[#963846] shadow-[0_0_0_1px_#E8DFD1]">
+              {avatarUrl ? <img src={avatarUrl} alt="Your profile" className="size-full object-cover" /> : initials}
+              <button type="button" onClick={() => avatarInputRef.current?.click()} aria-label="Change profile photo" className="absolute inset-x-0 bottom-0 flex h-5 items-center justify-center bg-black/55 text-white">
+                <Camera size={12}/>
+              </button>
+            </div>
             <div className="min-w-0 flex-1">
               <h2 className="truncate text-[14px] font-bold leading-5 text-[#202124]">Welcome back, {displayName}!</h2>
               <p className="text-[11px] text-[#686868]">{customer.user.email || "Customer account"}</p>
+              <p className="mt-0.5 text-[10px] font-semibold text-[#168447]">Personalise your account</p>
             </div>
             <span className="shrink-0 rounded-full bg-[#06351F] px-2.5 py-1 text-[10px] font-semibold text-[#16C76A]">Active</span>
+          </div>
+
+          <div className="px-3 pb-3 sm:px-4">
+            <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp" capture="user" className="hidden" onChange={event => handleAvatarFile(event.target.files?.[0])}/>
+            <div
+              onDragOver={event => { event.preventDefault(); setAvatarDragging(true); }}
+              onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setAvatarDragging(false); }}
+              onDrop={event => { event.preventDefault(); setAvatarDragging(false); handleAvatarFile(event.dataTransfer.files?.[0]); }}
+              className={"rounded-2xl border border-dashed px-3 py-3 transition-colors " + (avatarDragging ? "border-[#168447] bg-[#EAF3E6]" : "border-[#D8CBB8] bg-[#FFFEFB]")}
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF3E6] text-[#168447]"><UploadCloud size={18}/></span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-bold text-[#29231F]">Add your profile photo</p>
+                  <p className="mt-0.5 text-[10px] text-[#817A74]">Drag & drop here or choose from your device · JPG, PNG, WEBP · Max 5 MB</p>
+                </div>
+                <button type="button" disabled={avatarBusy} onClick={() => avatarInputRef.current?.click()} className="min-h-9 shrink-0 rounded-xl bg-[#168447] px-3 text-[10px] font-bold text-white disabled:opacity-60">{avatarBusy ? "Saving…" : "Upload"}</button>
+              </div>
+              {avatarUrl && <button type="button" disabled={avatarBusy} onClick={handleAvatarRemove} className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-red-600 disabled:opacity-60"><X size={12}/> Remove photo</button>}
+              {avatarError && <p role="alert" className="mt-2 text-[10px] text-red-700">{avatarError}</p>}
+              {avatarMessage && <p role="status" className="mt-2 text-[10px] text-[#315F35]">{avatarMessage}</p>}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2 px-3 pb-4 pt-1 sm:px-4">
