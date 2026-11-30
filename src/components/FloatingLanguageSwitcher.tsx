@@ -7,7 +7,6 @@ import { useSiteLanguage, useSetSiteLanguage } from "@/components/LanguageProvid
 
 const options = [
   { value: "en", label: "English", native: "English", detail: "EN", description: "Complete website in English" },
-  { value: "hinglish", label: "Hinglish", native: "हिंग्लिश", detail: "HI", description: "Puri website Roman Hindi mein" },
   { value: "hi", label: "हिंदी", native: "हिन्दी", detail: "हि", description: "पूरी वेबसाइट हिंदी में" },
 ] as const;
 
