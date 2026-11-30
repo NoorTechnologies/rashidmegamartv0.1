@@ -54,8 +54,8 @@ export default function FloatingLanguageSwitcher() {
               <Languages size={18} />
             </span>
             <span>
-              <span className="block text-[12px] font-extrabold text-[#30251F]">Choose language</span>
-              <span className="mt-0.5 block text-[10px] text-[#81796F]">Your selection is saved automatically</span>
+              <span className="block text-[12px] font-extrabold text-[#30251F]">{language === "hi" ? "भाषा चुनें" : "Choose language"}</span>
+              <span className="mt-0.5 block text-[10px] text-[#81796F]">{language === "hi" ? "आपकी पसंद अपने आप सेव होगी" : "Your selection is saved automatically"}</span>
             </span>
           </div>
           <div className="h-px bg-[#800020]/10" />
