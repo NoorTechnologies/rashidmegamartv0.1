@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, UserRound, ShoppingBag,
-  Package, LogOut, ChevronRight, ShieldCheck, Clock3, MapPin, Heart,
-  Headset
+  Package, LogOut, ChevronRight, ShieldCheck, Clock3, MapPin,
+  Headset, Phone, MessageCircle
 } from "lucide-react";
 import {
   signInWithPassword, signUpWithPassword, getValidCustomerSession,
@@ -242,7 +242,6 @@ export default function AccountPage() {
       { title: "My Orders", description: "Track and manage orders", href: "/orders", Icon: Package },
       { title: "Edit Profile", description: "Update your name and mobile number", href: "#edit-profile", Icon: UserRound },
       { title: "Saved Addresses", description: "Manage your delivery locations", href: "#saved-addresses", Icon: MapPin },
-      { title: "My Wishlist", description: "Your saved products", href: "/account?section=wishlist", Icon: Heart },
     ];
 
     return (
@@ -263,19 +262,15 @@ export default function AccountPage() {
             <span className="shrink-0 rounded-full bg-[#06351F] px-2.5 py-1 text-[10px] font-semibold text-[#16C76A]">Active</span>
           </div>
 
-          <div className="grid grid-cols-3 px-2 pb-3 pt-1">
-            <Link href="/orders" className="rounded-lg py-2 text-center transition hover:bg-[#FAF7EF]">
-              <strong className="block text-[18px] font-bold tabular-nums text-[#202124]">{String(orders.length).padStart(2, "0")}</strong>
-              <span className="mt-2 block text-[11px] text-[#686868]">Orders</span>
+          <div className="grid grid-cols-2 gap-2 px-3 pb-4 pt-1 sm:px-4">
+            <Link href="/orders" className="rounded-2xl border border-[#E8DFD1] bg-[#FFFEFB] px-3 py-3 text-center transition hover:border-[#B8D5BD] hover:bg-[#F7FBF6]">
+              <strong className="block text-xl font-black tabular-nums text-[#202124]">{String(orders.length).padStart(2, "0")}</strong>
+              <span className="mt-1 block text-[11px] font-semibold text-[#686868]">Your Orders</span>
             </Link>
-            <button type="button" onClick={() => setAddressesOpen(value => !value)} className="rounded-lg py-2 text-center transition hover:bg-[#FAF7EF]">
-              <strong className="block text-[18px] font-bold tabular-nums text-[#202124]">{String(addresses.length).padStart(2, "0")}</strong>
-              <span className="mt-2 block text-[11px] text-[#686868]">Addresses</span>
+            <button type="button" onClick={() => setAddressesOpen(value => !value)} className="rounded-2xl border border-[#E8DFD1] bg-[#FFFEFB] px-3 py-3 text-center transition hover:border-[#B8D5BD] hover:bg-[#F7FBF6]">
+              <strong className="block text-xl font-black tabular-nums text-[#202124]">{String(addresses.length).padStart(2, "0")}</strong>
+              <span className="mt-1 block text-[11px] font-semibold text-[#686868]">Saved Addresses</span>
             </button>
-            <Link href="/account?section=wishlist" className="rounded-lg py-2 text-center transition hover:bg-[#FAF7EF]">
-              <strong className="block text-[18px] font-bold tabular-nums text-[#202124]">00</strong>
-              <span className="mt-2 block text-[11px] text-[#686868]">Wishlist</span>
-            </Link>
           </div>
 
           <div className="px-3 pb-2 sm:px-4">
@@ -420,22 +415,30 @@ export default function AccountPage() {
                   )}
                 </section>
               )}
-              <a href="https://wa.me/918962531603" target="_blank" rel="noopener noreferrer" className="group flex min-h-[51px] items-center gap-3 rounded-lg py-1.5 transition hover:bg-[#FAF7EF]">
-                <span className="flex w-[17px] shrink-0 items-center justify-center text-[#A83D50]"><Headset size={17} strokeWidth={1.8} /></span>
-                <span className="min-w-0 flex-1">
-                  <strong className="block text-[13px] font-bold leading-[18px] text-[#29231F]">Help &amp; Support</strong>
-                  <small className="block text-[10px] leading-[15px] text-[#817A74]">We are here to help</small>
-                </span>
-                <ChevronRight size={17} className="shrink-0 text-[#817A74] transition group-hover:translate-x-0.5" />
-              </a>
+              <section aria-labelledby="account-support-title" className="my-4 rounded-[22px] border border-white/80 bg-[linear-gradient(145deg,rgba(255,255,255,.94),rgba(247,250,245,.78))] p-4 shadow-[0_14px_40px_rgba(45,55,45,.08)] backdrop-blur-xl sm:p-5">
+                <div className="mb-4 flex items-center gap-3">
+                  <span className="flex size-10 items-center justify-center rounded-2xl bg-[#EAF3E9] text-[#168447]"><Headset size={19}/></span>
+                  <div>
+                    <h2 id="account-support-title" className="text-sm font-extrabold text-[#202124]">Help &amp; Support</h2>
+                    <p className="mt-0.5 text-[11px] text-[#77736D]">Talk to our store team, your way.</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <a href="https://wa.me/918962531603" target="_blank" rel="noopener noreferrer" className="flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-2xl border border-[#DCEBDD] bg-white/90 px-2 text-center text-[11px] font-bold text-[#168447] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
+                    <MessageCircle size={20}/> WhatsApp
+                  </a>
+                  <a href="tel:+918962531603" className="flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-2xl border border-[#E8DFD1] bg-white/90 px-2 text-center text-[11px] font-bold text-[#514A42] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
+                    <Phone size={20}/> Call
+                  </a>
+                  <a href="mailto:?subject=Rashid%20Mega%20Mart%20Support" className="flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-2xl border border-[#E8DFD1] bg-white/90 px-2 text-center text-[11px] font-bold text-[#514A42] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
+                    <Mail size={20}/> Email
+                  </a>
+                </div>
+              </section>
 
-              <button type="button" disabled={busy} onClick={handleSignOut} className="group flex min-h-[51px] w-full items-center gap-3 rounded-lg py-1.5 text-left transition hover:bg-white/[0.045] disabled:opacity-60">
-                <span className="flex w-[17px] shrink-0 items-center justify-center text-[#A83D50]"><LogOut size={17} strokeWidth={1.8} /></span>
-                <span className="min-w-0 flex-1">
-                  <strong className="block text-[13px] font-bold leading-[18px] text-[#29231F]">{busy ? "Signing out…" : "Logout"}</strong>
-                  <small className="block text-[10px] leading-[15px] text-[#817A74]">Sign out of your account</small>
-                </span>
-                <ChevronRight size={17} className="shrink-0 text-[#817A74]" />
+              <button type="button" disabled={busy} onClick={handleSignOut} className="group mt-2 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#D92D3A] px-4 py-3 text-white shadow-[0_9px_22px_rgba(217,45,58,.22)] transition hover:-translate-y-0.5 hover:bg-[#B91C2C] hover:shadow-[0_12px_28px_rgba(217,45,58,.28)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60">
+                <LogOut size={18} strokeWidth={2.2}/>
+                <strong className="text-sm font-extrabold">{busy ? "Signing out…" : "Logout"}</strong>
               </button>
             </div>
           </div>
