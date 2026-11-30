@@ -220,3 +220,94 @@ export async function updateCustomerProfile(input: { fullName: string; phone: st
   window.localStorage.setItem(SESSION_KEY, JSON.stringify(updatedSession));
   return updatedSession;
 }
+
+
+export type CustomerAddress = {
+  id: string;
+  user_id: string;
+  label: string;
+  recipient_name: string;
+  phone: string;
+  address_line1: string;
+  address_line2: string;
+  landmark: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  is_default: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CustomerAddressInput = Omit<CustomerAddress, "id" | "user_id" | "created_at" | "updated_at">;
+
+function validateCustomerAddress(input: CustomerAddressInput) {
+  if (input.label.trim().length < 1 || input.label.trim().length > 32) throw new Error("Address label must be between 1 and 32 characters.");
+  if (input.recipient_name.trim().length < 2 || input.recipient_name.trim().length > 100) throw new Error("Please enter the recipient's full name.");
+  if (!/^[6-9]\d{9}$/.test(input.phone)) throw new Error("Please enter a valid 10-digit mobile number.");
+  if (input.address_line1.trim().length < 5 || input.address_line1.trim().length > 180) throw new Error("Please enter your house number and street / area.");
+  if (input.city.trim().length < 2) throw new Error("Please enter a valid city.");
+  if (input.state.trim().length < 2) throw new Error("Please enter a valid state.");
+  if (!/^[1-9]\d{5}$/.test(input.postal_code)) throw new Error("Please enter a valid 6-digit PIN code.");
+}
+
+export async function getCustomerAddresses(userId: string) {
+  return customerRequest<CustomerAddress[]>(
+    "customer_addresses?select=*&user_id=eq." + encodeURIComponent(userId) + "&order=is_default.desc,created_at.desc"
+  );
+}
+
+export async function saveCustomerAddress(input: CustomerAddressInput, addressId?: string) {
+  const session = await getValidCustomerSession();
+  if (!session) throw new Error("Please sign in again to manage your addresses.");
+  const payload = {
+    ...input,
+    label: input.label.trim(),
+    recipient_name: input.recipient_name.trim(),
+    phone: input.phone.replace(/\D/g, ""),
+    address_line1: input.address_line1.trim(),
+    address_line2: input.address_line2.trim(),
+    landmark: input.landmark.trim(),
+    city: input.city.trim(),
+    state: input.state.trim(),
+    postal_code: input.postal_code.trim(),
+  };
+  validateCustomerAddress(payload);
+  if (payload.is_default) {
+    await customerRequest("customer_addresses?user_id=eq." + encodeURIComponent(session.user.id) + "&is_default=eq.true", {
+      method: "PATCH", body: JSON.stringify({ is_default: false }),
+    });
+  }
+  const path = addressId
+    ? "customer_addresses?id=eq." + encodeURIComponent(addressId) + "&user_id=eq." + encodeURIComponent(session.user.id)
+    : "customer_addresses";
+  const rows = await customerRequest<CustomerAddress[]>(path, {
+    method: addressId ? "PATCH" : "POST",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({ ...payload, user_id: session.user.id }),
+  });
+  if (!rows?.[0]) throw new Error("Address could not be saved. Please try again.");
+  return rows[0];
+}
+
+export async function setDefaultCustomerAddress(addressId: string) {
+  const session = await getValidCustomerSession();
+  if (!session) throw new Error("Please sign in again to manage your addresses.");
+  await customerRequest("customer_addresses?user_id=eq." + encodeURIComponent(session.user.id) + "&is_default=eq.true", {
+    method: "PATCH", body: JSON.stringify({ is_default: false }),
+  });
+  const rows = await customerRequest<CustomerAddress[]>(
+    "customer_addresses?id=eq." + encodeURIComponent(addressId) + "&user_id=eq." + encodeURIComponent(session.user.id),
+    { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ is_default: true }) }
+  );
+  if (!rows?.[0]) throw new Error("Could not update the default address.");
+  return rows[0];
+}
+
+export async function deleteCustomerAddress(addressId: string) {
+  const session = await getValidCustomerSession();
+  if (!session) throw new Error("Please sign in again to manage your addresses.");
+  await customerRequest("customer_addresses?id=eq." + encodeURIComponent(addressId) + "&user_id=eq." + encodeURIComponent(session.user.id), {
+    method: "DELETE",
+  });
+}
