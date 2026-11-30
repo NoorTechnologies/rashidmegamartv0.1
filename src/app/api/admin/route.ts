@@ -26,7 +26,7 @@ export async function GET(req:NextRequest){
 export async function POST(req:NextRequest){
  if(!URL||!KEY)return NextResponse.json({error:"Admin service is not configured."},{status:503});
  const origin=req.headers.get("origin");
- if(!origin||origin!==new URL(req.url).origin)return NextResponse.json({error:"This request could not be verified."},{status:403});
+ if(!origin||origin!==req.nextUrl.origin)return NextResponse.json({error:"This request could not be verified."},{status:403});
  if(!req.headers.get("content-type")?.toLowerCase().includes("application/json"))return NextResponse.json({error:"Unsupported request format."},{status:415});
  const body=await req.json().catch(()=>({})) as Record<string,unknown>;
  if(body.action==="password-login"){
