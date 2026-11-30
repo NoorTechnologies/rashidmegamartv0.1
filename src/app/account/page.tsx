@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, UserRound, ShoppingBag,
@@ -424,8 +425,10 @@ export default function AccountPage() {
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <a href="https://wa.me/918962531603" target="_blank" rel="noopener noreferrer" className="flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-2xl border border-[#DCEBDD] bg-white/90 px-2 text-center text-[11px] font-bold text-[#168447] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
-                    <MessageCircle size={20}/> WhatsApp
+                  <a href="https://wa.me/918962531603" target="_blank" rel="noopener noreferrer" aria-label="Chat with Rashid Mega Mart on WhatsApp" className="flex min-h-[94px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#DCEBDD] bg-white/90 px-2 py-2 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
+                    <Image src="/Whatsapp-3d.svg" alt="WhatsApp" width={28} height={28} className="size-7 object-contain"/>
+                    <span className="text-[11px] font-extrabold text-[#168447]">WhatsApp</span>
+                    <span className="text-[9px] font-medium leading-3 text-[#77736D]">Bas ek message, shopping ghar tak!</span>
                   </a>
                   <a href="tel:+918962531603" className="flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-2xl border border-[#E8DFD1] bg-white/90 px-2 text-center text-[11px] font-bold text-[#514A42] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
                     <Phone size={20}/> Call
