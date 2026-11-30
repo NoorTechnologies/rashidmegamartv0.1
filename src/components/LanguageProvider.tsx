@@ -447,6 +447,8 @@ const englishOverrides: Record<string, string> = {
   "Naya samaan add karein": "Add a new item",
   "Jin items ke rates confirm nahi hue hain, unke saamne “Pending” dikhega. Final rate store confirm karega.": "Items with unconfirmed rates will show “Pending”. The store will confirm the final rates.",
   "Item ka naam likhein.": "Enter an item name.",
+  "Item ka naam": "Item name",
+  "Naya item quantity": "New item quantity",
   "Ye item pehle se list mein hai.": "This item is already on the list.",
   "Item ya quantity bahut lambi hai.": "The item name or quantity is too long.",
   "Item rates × kit quantity": "Item rates × kit quantity",
@@ -531,16 +533,6 @@ function translateText(value: string, dictionary: Record<string, string> = trans
     result = result.replace(/(\d+) items ready for checkout/gi, "$1 सामान ऑर्डर के लिए तैयार");
     result = result.replace(/(\d+) items?/gi, "$1 सामान");
     result = result.replace(/(\d+) Items/gi, "$1 सामान");
-  } else {
-    result = result.replace(/(\d+) WALI KIT/gi, "$1 wali kit");
-    result = result.replace(/Open cart, (\d+) items?/gi, "Cart kholein, $1 items");
-    result = result.replace(/Decrease (.+?) quantity/gi, "$1 ki quantity kam karein");
-    result = result.replace(/Increase (.+?) quantity/gi, "$1 ki quantity badhayein");
-    result = result.replace(/(\d+) of (\d+) kits found/gi, "$1 mein se $2 kits mili");
-    result = result.replace(/(\d+) Kits Found/gi, "$1 kits mili");
-    result = result.replace(/(\d+) items ready for checkout/gi, "$1 items order ke liye ready");
-    result = result.replace(/(\d+) items?/gi, "$1 items");
-    result = result.replace(/(\d+) Items/gi, "$1 items");
   }
   return result;
 }
@@ -580,7 +572,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         }
         const record = records.get(attribute);
         const original = record && current === record.translated ? record.original : current;
-        const translated = nextLanguage === "en" ? original : translateText(original, hindiTranslations);
+        const translated = nextLanguage === "en" ? translateText(original, englishOverrides) : translateText(original, hindiTranslations);
         records.set(attribute, { original, translated });
         if (current !== translated) element.setAttribute(attribute, translated);
       }
