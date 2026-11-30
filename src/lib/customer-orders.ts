@@ -311,3 +311,74 @@ export async function deleteCustomerAddress(addressId: string) {
     method: "DELETE",
   });
 }
+
+export async function updateCustomerAvatar(file: File | null) {
+  ensureConfig();
+  const session = await getValidCustomerSession();
+  if (!session) throw new Error("Please sign in again to update your profile photo.");
+
+  const oldPath = typeof session.user.user_metadata?.avatar_path === "string"
+    ? session.user.user_metadata.avatar_path
+    : null;
+  let avatarPath: string | null = null;
+  let avatarUrl: string | null = null;
+
+  if (file) {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) throw new Error("Choose a JPG, PNG or WEBP image.");
+    if (file.size > 5 * 1024 * 1024) throw new Error("Profile photo must be 5 MB or smaller.");
+
+    avatarPath = `${session.user.id}/avatar`;
+    const uploadResponse = await fetch(
+      `${SUPABASE_URL}/storage/v1/object/avatars/${avatarPath.split("/").map(encodeURIComponent).join("/")}`,
+      {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": file.type,
+          "x-upsert": "true",
+          "Cache-Control": "3600",
+        },
+        body: file,
+      }
+    );
+    if (!uploadResponse.ok) {
+      const payload = await uploadResponse.json().catch(() => ({}));
+      throw new Error(payload.message ?? payload.error ?? "Photo upload failed. Please try again.");
+    }
+    avatarUrl = `${SUPABASE_URL}/storage/v1/object/public/avatars/${avatarPath.split("/").map(encodeURIComponent).join("/")}?v=${Date.now()}`;
+  }
+
+  const metadata = { ...session.user.user_metadata, avatar_url: avatarUrl, avatar_path: avatarPath };
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    method: "PUT",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ data: metadata }),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.msg ?? payload.message ?? "Profile photo could not be saved.");
+
+  const updatedSession: CustomerSession = {
+    ...session,
+    user: {
+      ...session.user,
+      ...payload,
+      user_metadata: payload.user_metadata ?? metadata,
+    },
+  };
+  window.localStorage.setItem(SESSION_KEY, JSON.stringify(updatedSession));
+
+  if (!file && oldPath) {
+    await fetch(`${SUPABASE_URL}/storage/v1/object/avatars/${oldPath.split("/").map(encodeURIComponent).join("/")}`, {
+      method: "DELETE",
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}` },
+    }).catch(() => undefined);
+  }
+
+  return updatedSession;
+}
