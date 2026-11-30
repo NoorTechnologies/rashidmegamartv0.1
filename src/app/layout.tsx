@@ -10,7 +10,7 @@ import "./globals.css";
 
 const SITE_URL = "https://rashidmegamartv0-1.vercel.app";
 const SITE_NAME = "Rashid Mega Mart";
-const BRAND_LOGO = "/images/logo2.png";
+const BRAND_LOGO = "/images/logo.png";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
