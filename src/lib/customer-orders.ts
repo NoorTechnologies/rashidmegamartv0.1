@@ -199,7 +199,7 @@ export async function updateCustomerProfile(input: { fullName: string; phone: st
   const fullName = input.fullName.trim();
   const phone = input.phone.trim();
   if (fullName.length < 2 || fullName.length > 80) throw new Error("Please enter a name between 2 and 80 characters.");
-  if (phone && !/^[6-9]\\d{9}$/.test(phone)) throw new Error("Please enter a valid 10-digit mobile number.");
+  if (phone && !/^[6-9]\d{9}$/.test(phone)) throw new Error("Please enter a valid 10-digit mobile number.");
 
   const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     method: "PUT",
