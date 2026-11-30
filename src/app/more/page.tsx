@@ -6,6 +6,7 @@ import {
   ChevronRight,
   CircleHelp,
   FileText,
+  Heart,
   MapPin,
   Package,
   RotateCcw,
@@ -213,25 +214,25 @@ export default function MorePage() {
           </div>
         </section>
 
-        <section className="relative overflow-hidden rounded-[23px] border border-white/15 bg-[linear-gradient(115deg,#155E38_0%,#168447_58%,#237C55_100%)] p-4 text-white shadow-[0_14px_32px_rgba(21,95,54,0.18)] sm:flex sm:items-center sm:justify-between sm:gap-5 sm:rounded-[26px] sm:px-5 sm:py-4">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-9 -top-16 size-44 rounded-full border border-white/10 shadow-[0_0_0_22px_rgba(255,255,255,0.035),0_0_0_48px_rgba(255,255,255,0.025)]" />
+        <section className="relative overflow-hidden rounded-[23px] border border-[#168447]/15 bg-white/48 p-4 text-[#254A34] shadow-[0_12px_32px_rgba(30,75,48,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl sm:flex sm:items-center sm:justify-between sm:gap-5 sm:rounded-[26px] sm:px-5 sm:py-4">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-9 -top-16 size-44 rounded-full border border-[#168447]/10 shadow-[0_0_0_22px_rgba(22,132,71,0.025),0_0_0_48px_rgba(22,132,71,0.018)]" />
           <div className="relative flex min-w-0 items-center gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-[15px] border border-white/15 bg-white/10 backdrop-blur-xl">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-[15px] border border-[#168447]/10 bg-[#168447]/[0.07] backdrop-blur-xl">
               <Image src="/Whatsapp-3d.svg" alt="" width={27} height={27} unoptimized className="size-7 object-contain" />
             </span>
             <div className="min-w-0">
-              <p className="text-[8px] font-extrabold uppercase tracking-[0.17em] text-white/65">WE ARE HERE TO HELP</p>
-              <h2 className="mt-0.5 text-[14px] font-extrabold tracking-[-0.02em] sm:text-base">Need a hand?</h2>
-              <p className="mt-0.5 text-[10px] text-white/75 sm:text-[11px]">Talk to our store team on WhatsApp.</p>
+              <p className="text-[8px] font-extrabold uppercase tracking-[0.17em] text-[#168447]/75">WE ARE HERE TO HELP</p>
+              <h2 className="mt-0.5 text-[14px] font-extrabold tracking-[-0.02em] text-[#26372C] sm:text-base">Need a hand?</h2>
+              <p className="mt-0.5 text-[10px] text-[#6F7C70] sm:text-[11px]">Talk to our store team on WhatsApp.</p>
             </div>
           </div>
           <a
             href="https://wa.me/918962531603"
             target="_blank"
             rel="noopener noreferrer"
-            className="relative mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-[11px] font-extrabold text-[#17633A] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#FFF9E6] active:translate-y-0 sm:mt-0 sm:w-auto sm:shrink-0"
+            className="relative mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#168447]/20 bg-[#168447]/[0.08] px-4 text-[11px] font-extrabold text-[#17633A] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#168447]/[0.13] active:translate-y-0 sm:mt-0 sm:w-auto sm:shrink-0"
           >
-            Chat with us <ArrowUpRight size={15} />
+            <span>Chat with us</span> <ArrowUpRight size={15} />
           </a>
         </section>
 
@@ -245,7 +246,7 @@ export default function MorePage() {
             <Link href="/terms-and-conditions" className="transition hover:text-[#168447]">Terms</Link>
           </div>
           <p className="text-[9px] text-[#A09A90]">© {new Date().getFullYear()} Rashid Mega Mart · Rewa</p>
-          <p className="text-[9px] font-semibold text-[#8D887F]">Created with heart by <span className="text-[#800020]">Noor Technologies</span></p>
+          <p className="inline-flex items-center gap-1 text-[9px] font-semibold text-[#8D887F]">Made with <Heart size={11} fill="currentColor" className="text-[#800020]" aria-label="love" /> by <span className="text-[#800020]">Noor Technologies</span></p>
         </footer>
       </div>
     </main>
