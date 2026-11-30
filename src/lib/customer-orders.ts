@@ -190,3 +190,33 @@ export async function createCustomerOrder(input: {
   if (!rows?.[0]?.id) throw new Error("Order was not saved. Please try again.");
   return rows[0];
 }
+
+
+export async function updateCustomerProfile(input: { fullName: string; phone: string }) {
+  ensureConfig();
+  const session = await getValidCustomerSession();
+  if (!session) throw new Error("Your session expired. Please sign in again.");
+  const fullName = input.fullName.trim();
+  const phone = input.phone.trim();
+  if (fullName.length < 2 || fullName.length > 80) throw new Error("Please enter a name between 2 and 80 characters.");
+  if (phone && !/^[6-9]\\d{9}$/.test(phone)) throw new Error("Please enter a valid 10-digit mobile number.");
+
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    method: "PUT",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ data: { ...session.user.user_metadata, full_name: fullName, phone } }),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.msg ?? payload.message ?? "Profile update failed. Please try again.");
+
+  const updatedSession: CustomerSession = {
+    ...session,
+    user: { ...session.user, ...payload, user_metadata: payload.user_metadata ?? { ...session.user.user_metadata, full_name: fullName, phone } },
+  };
+  window.localStorage.setItem(SESSION_KEY, JSON.stringify(updatedSession));
+  return updatedSession;
+}
