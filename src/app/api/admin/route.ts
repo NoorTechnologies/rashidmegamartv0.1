@@ -6,8 +6,8 @@ const COOKIE="rmm-admin-session";
 type Session={access_token:string;refresh_token:string;expires_at:number;user:{id:string;email?:string}};
 type KitInput={id:string;name:string;subtitle?:string;category_id:string|null;image:string;price:number;old_price:number|null;discount:string|null;description:string;is_featured:boolean;is_available:boolean;items:Array<{item_name:string;quantity:string|null;unit_price:number|null}>};
 function readSession(req:NextRequest):Session|null{try{const raw=req.cookies.get(COOKIE)?.value;if(!raw)return null;const s=JSON.parse(Buffer.from(raw,"base64url").toString("utf8")) as Session;return s.access_token&&s.refresh_token?s:null;}catch{return null;}}
-function cookie(res:NextResponse,s:Session){res.cookies.set(COOKIE,Buffer.from(JSON.stringify(s)).toString("base64url"),{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/api/admin",maxAge:60*60});}
-function clear(res:NextResponse){res.cookies.set(COOKIE,"",{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/api/admin",maxAge:0});}
+function cookie(res:NextResponse,s:Session){res.cookies.set(COOKIE,Buffer.from(JSON.stringify(s)).toString("base64url"),{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"strict",path:"/api/admin",maxAge:30*60});}
+function clear(res:NextResponse){res.cookies.set(COOKIE,"",{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"strict",path:"/api/admin",maxAge:0});}
 async function auth(path:string,body:Record<string,unknown>){return fetch(URL+"/auth/v1/"+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store"});}
 async function rest(path:string,s:Session,init:RequestInit={}){return fetch(URL+"/rest/v1/"+path,{...init,cache:"no-store",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json",...(init.headers||{})}});}
 async function authorized(req:NextRequest){const s=readSession(req);if(!s)return null;if(s.expires_at<=Math.floor(Date.now()/1000)+60)return null;
@@ -25,13 +25,16 @@ export async function GET(req:NextRequest){
 }
 export async function POST(req:NextRequest){
  if(!URL||!KEY)return NextResponse.json({error:"Admin service is not configured."},{status:503});
+ const origin=req.headers.get("origin");
+ if(!origin||origin!==new URL(req.url).origin)return NextResponse.json({error:"This request could not be verified."},{status:403});
+ if(!req.headers.get("content-type")?.toLowerCase().includes("application/json"))return NextResponse.json({error:"Unsupported request format."},{status:415});
  const body=await req.json().catch(()=>({})) as Record<string,unknown>;
  if(body.action==="password-login"){
   const email=String(body.email||"").trim().toLowerCase();
   const password=String(body.password||"");
   if(email!=="technoorpvt@gmail.com"||password.length<8)return NextResponse.json({error:"Enter the authorized admin email and a valid password."},{status:400});
   const r=await auth("token?grant_type=password",{email,password});
-  if(!r.ok)return NextResponse.json({error:await failMessage(r)},{status:r.status});
+  if(!r.ok)return NextResponse.json({error:"Email or password is incorrect, or this account is not authorised."},{status:401});
   const p=await r.json();
   if(!p.access_token||!p.refresh_token||!p.user?.id)return NextResponse.json({error:"Supabase did not return a valid login session."},{status:401});
   const s:Session={access_token:p.access_token,refresh_token:p.refresh_token,expires_at:Math.floor(Date.now()/1000)+(p.expires_in||3600),user:p.user};
