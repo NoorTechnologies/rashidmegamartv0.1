@@ -45,7 +45,7 @@ export default function FloatingLanguageSwitcher() {
       {open && (
         <div
           role="menu"
-          aria-label="Choose website language"
+          aria-label={language === "hi" ? "वेबसाइट की भाषा चुनें" : "Choose website language"}
           className="absolute bottom-[calc(100%+10px)] right-0 z-[70] w-[min(286px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-[#800020]/10 bg-[#FFFEFA]/95 p-2.5 shadow-[0_22px_65px_rgba(45,20,26,.22),inset_0_1px_0_rgba(255,255,255,.95)] backdrop-blur-2xl"
         >
           <div className="flex items-center gap-3 px-2.5 pb-3 pt-2">
@@ -96,7 +96,7 @@ export default function FloatingLanguageSwitcher() {
 
       <button
         type="button"
-        aria-label={"Current language: " + current.label + ". Choose website language"}
+        aria-label={language === "hi" ? "वर्तमान भाषा: " + current.label + "। भाषा चुनें" : "Current language: " + current.label + ". Choose website language"}
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
