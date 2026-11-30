@@ -9,7 +9,9 @@ import {
 } from "lucide-react";
 import {
   signInWithPassword, signUpWithPassword, getValidCustomerSession,
-  signOutCustomer, customerRequest, updateCustomerProfile, type CustomerSession, type CustomerOrder
+  signOutCustomer, customerRequest, updateCustomerProfile, getCustomerAddresses,
+  saveCustomerAddress, deleteCustomerAddress, setDefaultCustomerAddress,
+  type CustomerSession, type CustomerOrder, type CustomerAddress, type CustomerAddressInput
 } from "@/lib/customer-orders";
 
 const formatPrice = (amount: number) => new Intl.NumberFormat("en-IN", {style:"currency",currency:"INR",maximumFractionDigits:0}).format(amount);
@@ -48,6 +50,18 @@ export default function AccountPage() {
   const [profileBusy, setProfileBusy] = useState(false);
   const [profileMessage, setProfileMessage] = useState("");
   const [profileError, setProfileError] = useState("");
+  const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+  const [addressesOpen, setAddressesOpen] = useState(false);
+  const [addressLoading, setAddressLoading] = useState(false);
+  const [addressFormOpen, setAddressFormOpen] = useState(false);
+  const [addressSaving, setAddressSaving] = useState(false);
+  const [addressError, setAddressError] = useState("");
+  const [addressMessage, setAddressMessage] = useState("");
+  const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
+  const [addressDraft, setAddressDraft] = useState<CustomerAddressInput>({
+    label: "Home", recipient_name: "", phone: "", address_line1: "", address_line2: "",
+    landmark: "", city: "Rewa", state: "Madhya Pradesh", postal_code: "", is_default: false,
+  });
 
   useEffect(() => {
     let active = true;
@@ -62,6 +76,12 @@ export default function AccountPage() {
       }
       if (session?.user.user_metadata?.phone) setProfilePhone(String(session.user.user_metadata.phone));
       if (session?.user.id) {
+        try {
+          const savedAddresses = await getCustomerAddresses(session.user.id);
+          if (active) setAddresses(savedAddresses);
+        } catch {
+          if (active) setAddressError("Saved addresses could not be loaded. Please try again.");
+        }
         try {
           const result = await customerRequest<CustomerOrder[]>(
             `customer_orders?select=id,items,subtotal,status,created_at&user_id=eq.${encodeURIComponent(session.user.id)}&order=created_at.desc&limit=50`
@@ -125,6 +145,80 @@ export default function AccountPage() {
     }
   }
 
+  function resetAddressForm() {
+    setEditingAddressId(null);
+    setAddressDraft({
+      label: "Home", recipient_name: profileName || name || "", phone: profilePhone || "",
+      address_line1: "", address_line2: "", landmark: "", city: "Rewa",
+      state: "Madhya Pradesh", postal_code: "", is_default: addresses.length === 0,
+    });
+    setAddressError("");
+    setAddressMessage("");
+    setAddressFormOpen(true);
+  }
+
+  function editAddress(address: CustomerAddress) {
+    setEditingAddressId(address.id);
+    setAddressDraft({
+      label: address.label, recipient_name: address.recipient_name, phone: address.phone,
+      address_line1: address.address_line1, address_line2: address.address_line2,
+      landmark: address.landmark, city: address.city, state: address.state,
+      postal_code: address.postal_code, is_default: address.is_default,
+    });
+    setAddressError("");
+    setAddressMessage("");
+    setAddressFormOpen(true);
+  }
+
+  async function handleAddressSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAddressSaving(true);
+    setAddressError("");
+    setAddressMessage("");
+    try {
+      const saved = await saveCustomerAddress(addressDraft, editingAddressId || undefined);
+      setAddresses(current => {
+        const next = editingAddressId ? current.map(item => item.id === saved.id ? saved : item) : [...current, saved];
+        return next.map(item => ({ ...item, is_default: item.id === saved.id ? saved.is_default : (saved.is_default ? false : item.is_default) }))
+          .sort((a,b) => Number(b.is_default) - Number(a.is_default));
+      });
+      setAddressFormOpen(false);
+      setEditingAddressId(null);
+      setAddressMessage("Address saved successfully.");
+    } catch (reason) {
+      setAddressError(reason instanceof Error ? reason.message : "Address could not be saved.");
+    } finally {
+      setAddressSaving(false);
+    }
+  }
+
+  async function handleAddressDelete(addressId: string) {
+    if (!window.confirm("Delete this saved address?")) return;
+    setAddressError("");
+    try {
+      await deleteCustomerAddress(addressId);
+      setAddresses(current => {
+        const next = current.filter(item => item.id !== addressId);
+        if (!next.some(item => item.is_default) && next[0]) next[0] = { ...next[0], is_default: true };
+        return next;
+      });
+      setAddressMessage("Address deleted.");
+    } catch (reason) {
+      setAddressError(reason instanceof Error ? reason.message : "Address could not be deleted.");
+    }
+  }
+
+  async function handleMakeDefault(addressId: string) {
+    setAddressError("");
+    try {
+      await setDefaultCustomerAddress(addressId);
+      setAddresses(current => current.map(item => ({ ...item, is_default: item.id === addressId })));
+      setAddressMessage("Default delivery address updated.");
+    } catch (reason) {
+      setAddressError(reason instanceof Error ? reason.message : "Default address could not be updated.");
+    }
+  }
+
   async function handleSignOut() {
     setBusy(true);
     await signOutCustomer();
@@ -146,7 +240,7 @@ export default function AccountPage() {
     const accountRows = [
       { title: "My Orders", description: "Track and manage orders", href: "/orders", Icon: Package },
       { title: "Edit Profile", description: "Update your name and mobile number", href: "#edit-profile", Icon: UserRound },
-      { title: "Saved Addresses", description: "Manage delivery addresses", href: "/account?section=addresses", Icon: MapPin },
+      { title: "Saved Addresses", description: "Manage your delivery locations", href: "#saved-addresses", Icon: MapPin },
       { title: "My Wishlist", description: "Your saved products", href: "/account?section=wishlist", Icon: Heart },
     ];
 
@@ -173,10 +267,10 @@ export default function AccountPage() {
               <strong className="block text-[18px] font-bold tabular-nums text-[#202124]">{String(orders.length).padStart(2, "0")}</strong>
               <span className="mt-2 block text-[11px] text-[#686868]">Orders</span>
             </Link>
-            <Link href="/account?section=addresses" className="rounded-lg py-2 text-center transition hover:bg-[#FAF7EF]">
-              <strong className="block text-[18px] font-bold tabular-nums text-[#202124]">00</strong>
+            <button type="button" onClick={() => setAddressesOpen(value => !value)} className="rounded-lg py-2 text-center transition hover:bg-[#FAF7EF]">
+              <strong className="block text-[18px] font-bold tabular-nums text-[#202124]">{String(addresses.length).padStart(2, "0")}</strong>
               <span className="mt-2 block text-[11px] text-[#686868]">Addresses</span>
-            </Link>
+            </button>
             <Link href="/account?section=wishlist" className="rounded-lg py-2 text-center transition hover:bg-[#FAF7EF]">
               <strong className="block text-[18px] font-bold tabular-nums text-[#202124]">00</strong>
               <span className="mt-2 block text-[11px] text-[#686868]">Wishlist</span>
@@ -200,6 +294,10 @@ export default function AccountPage() {
                 );
                 return title === "Edit Profile" ? (
                   <button key={title} type="button" aria-expanded={profileOpen} aria-controls="edit-profile" onClick={() => { setProfileOpen(value => !value); setProfileMessage(""); setProfileError(""); }} className="group flex min-h-[51px] w-full items-center gap-3 rounded-lg py-1.5 text-left transition hover:bg-[#FAF7EF]">
+                    {content}
+                  </button>
+                ) : title === "Saved Addresses" ? (
+                  <button key={title} type="button" aria-expanded={addressesOpen} aria-controls="saved-addresses" onClick={() => { setAddressesOpen(value => !value); setAddressMessage(""); setAddressError(""); }} className="group flex min-h-[51px] w-full items-center gap-3 rounded-lg py-1.5 text-left transition hover:bg-[#FAF7EF]">
                     {content}
                   </button>
                 ) : (
@@ -235,6 +333,92 @@ export default function AccountPage() {
                 </form>
               )}
 
+              {addressesOpen && (
+                <section id="saved-addresses" className="my-3 rounded-2xl border border-[#E8DFD1] bg-[#FFFEFB] p-3 sm:p-4">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-sm font-bold text-[#29231F]">Saved Addresses</h2>
+                      <p className="mt-1 text-[11px] text-[#817A74]">Add and manage your delivery locations.</p>
+                    </div>
+                    <button type="button" onClick={resetAddressForm} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#168447] px-3 text-[11px] font-bold text-white"><span className="text-base leading-none">+</span> Add New</button>
+                  </div>
+                  {addressError && <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{addressError}</p>}
+                  {addressMessage && <p role="status" className="mb-3 rounded-lg bg-[#EAF3E6] px-3 py-2 text-xs text-[#315F35]">{addressMessage}</p>}
+                  {addresses.length === 0 && !addressFormOpen ? (
+                    <div className="rounded-xl border border-dashed border-[#D8CBB8] px-4 py-6 text-center">
+                      <MapPin className="mx-auto text-[#A83D50]" size={24} />
+                      <p className="mt-2 text-xs font-bold text-[#29231F]">No saved addresses yet</p>
+                      <p className="mt-1 text-[11px] text-[#817A74]">Add your home or work address for faster checkout.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {addresses.map(address => (
+                        <article key={address.id} className="rounded-xl border border-[#E8DFD1] bg-white p-3">
+                          <div className="flex items-start gap-2">
+                            <MapPin size={16} className="mt-0.5 shrink-0 text-[#A83D50]" />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <strong className="text-xs font-bold text-[#29231F]">{address.label}</strong>
+                                {address.is_default && <span className="rounded-full bg-[#EAF3E6] px-2 py-0.5 text-[9px] font-bold text-[#315F35]">Default</span>}
+                              </div>
+                              <p className="mt-1 text-[11px] font-semibold text-[#514A42]">{address.recipient_name} · {address.phone}</p>
+                              <p className="mt-1 break-words text-[11px] leading-5 text-[#817A74]">{[address.address_line1,address.address_line2,address.landmark,address.city,address.state,address.postal_code].filter(Boolean).join(", ")}</p>
+                              <div className="mt-2 flex flex-wrap gap-3">
+                                {!address.is_default && <button type="button" onClick={() => handleMakeDefault(address.id)} className="text-[10px] font-bold text-[#168447]">Make default</button>}
+                                <button type="button" onClick={() => editAddress(address)} className="text-[10px] font-bold text-[#5F574E]">Edit</button>
+                                <button type="button" onClick={() => handleAddressDelete(address.id)} className="text-[10px] font-bold text-red-600">Delete</button>
+                              </div>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                  {addressFormOpen && (
+                    <form onSubmit={handleAddressSave} className="mt-3 rounded-xl border border-[#D8CBB8] bg-white p-3">
+                      <h3 className="mb-3 text-xs font-bold text-[#29231F]">{editingAddressId ? "Edit address" : "Add a new address"}</h3>
+                      <div className="mb-3 grid grid-cols-3 gap-2">
+                        {(["Home","Work","Other"] as const).map(label => <button key={label} type="button" onClick={() => setAddressDraft(current => ({...current,label}))} className={"min-h-9 rounded-lg border text-[11px] font-bold "+(addressDraft.label===label?"border-[#168447] bg-[#EAF3E6] text-[#315F35]":"border-[#E8DFD1] text-[#817A74]")}>{label}</button>)}
+                      </div>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <label className="text-[10px] font-semibold text-[#514A42]">Full name *
+                          <input required minLength={2} maxLength={100} value={addressDraft.recipient_name} onChange={e=>setAddressDraft(v=>({...v,recipient_name:e.target.value}))} className="mt-1 min-h-10 w-full rounded-lg border border-[#E8DFD1] px-3 text-xs outline-none focus:border-[#168447]" />
+                        </label>
+                        <label className="text-[10px] font-semibold text-[#514A42]">Mobile number *
+                          <input required type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" maxLength={10} value={addressDraft.phone} onChange={e=>setAddressDraft(v=>({...v,phone:e.target.value.replace(/\D/g,"").slice(0,10)}))} className="mt-1 min-h-10 w-full rounded-lg border border-[#E8DFD1] px-3 text-xs outline-none focus:border-[#168447]" placeholder="10-digit number" />
+                        </label>
+                        <label className="text-[10px] font-semibold text-[#514A42] sm:col-span-2">House no., building, street / area *
+                          <input required minLength={5} maxLength={180} autoComplete="street-address" value={addressDraft.address_line1} onChange={e=>setAddressDraft(v=>({...v,address_line1:e.target.value}))} className="mt-1 min-h-10 w-full rounded-lg border border-[#E8DFD1] px-3 text-xs outline-none focus:border-[#168447]" placeholder="House no. and street / area" />
+                        </label>
+                        <label className="text-[10px] font-semibold text-[#514A42]">Apartment / locality
+                          <input maxLength={180} value={addressDraft.address_line2} onChange={e=>setAddressDraft(v=>({...v,address_line2:e.target.value}))} className="mt-1 min-h-10 w-full rounded-lg border border-[#E8DFD1] px-3 text-xs outline-none focus:border-[#168447]" />
+                        </label>
+                        <label className="text-[10px] font-semibold text-[#514A42]">Landmark
+                          <input maxLength={120} value={addressDraft.landmark} onChange={e=>setAddressDraft(v=>({...v,landmark:e.target.value}))} className="mt-1 min-h-10 w-full rounded-lg border border-[#E8DFD1] px-3 text-xs outline-none focus:border-[#168447]" />
+                        </label>
+                        <label className="text-[10px] font-semibold text-[#514A42]">City *
+                          <input required minLength={2} maxLength={80} value={addressDraft.city} onChange={e=>setAddressDraft(v=>({...v,city:e.target.value}))} className="mt-1 min-h-10 w-full rounded-lg border border-[#E8DFD1] px-3 text-xs outline-none focus:border-[#168447]" />
+                        </label>
+                        <label className="text-[10px] font-semibold text-[#514A42]">State *
+                          <input required minLength={2} maxLength={80} value={addressDraft.state} onChange={e=>setAddressDraft(v=>({...v,state:e.target.value}))} className="mt-1 min-h-10 w-full rounded-lg border border-[#E8DFD1] px-3 text-xs outline-none focus:border-[#168447]" />
+                        </label>
+                        <label className="text-[10px] font-semibold text-[#514A42] sm:col-span-2">PIN code *
+                          <input required inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} value={addressDraft.postal_code} onChange={e=>setAddressDraft(v=>({...v,postal_code:e.target.value.replace(/\D/g,"").slice(0,6)}))} className="mt-1 min-h-10 w-full rounded-lg border border-[#E8DFD1] px-3 text-xs outline-none focus:border-[#168447]" placeholder="6-digit PIN code" />
+                        </label>
+                      </div>
+                      <label className="mt-3 flex items-center gap-2 text-[11px] font-medium text-[#514A42]">
+                        <input type="checkbox" checked={addressDraft.is_default} onChange={e=>setAddressDraft(v=>({...v,is_default:e.target.checked}))} className="size-4 accent-[#168447]" />
+                        Set as default delivery address
+                      </label>
+                      {addressError && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{addressError}</p>}
+                      <div className="mt-3 flex gap-2">
+                        <button type="button" onClick={()=>setAddressFormOpen(false)} className="min-h-10 flex-1 rounded-lg border border-[#E8DFD1] text-[11px] font-bold text-[#5F574E]">Cancel</button>
+                        <button type="submit" disabled={addressSaving} className="min-h-10 flex-1 rounded-lg bg-[#168447] text-[11px] font-bold text-white disabled:opacity-60">{addressSaving?"Saving…":"Save address"}</button>
+                      </div>
+                    </form>
+                  )}
+                </section>
+              )}
               <a href="https://wa.me/918962531603" target="_blank" rel="noopener noreferrer" className="group flex min-h-[51px] items-center gap-3 rounded-lg py-1.5 transition hover:bg-[#FAF7EF]">
                 <span className="flex w-[17px] shrink-0 items-center justify-center text-[#A83D50]"><Headset size={17} strokeWidth={1.8} /></span>
                 <span className="min-w-0 flex-1">
