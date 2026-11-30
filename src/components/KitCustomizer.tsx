@@ -5,7 +5,7 @@ import { Plus, ShoppingCart, Trash2 } from "lucide-react";
 import type { GroceryKit } from "@/data/kits";
 import { isValidGroceryQuantity } from "@/data/grocery-rates";
 import { useCart } from "@/context/CartContext";
-import { useSiteLanguage, toEnglishCatalogue, toHinglishCatalogue } from "@/components/LanguageProvider";
+import { useSiteLanguage, toEnglishCatalogue } from "@/components/LanguageProvider";
 
 type KitLine = { name: string; quantity: string };
 
@@ -17,7 +17,7 @@ function splitKitLine(value: string): KitLine {
 export default function KitCustomizer({ kit }: { kit: GroceryKit }) {
   const { addToCart, updateKitCustomization, items, isLoaded } = useCart();
   const language = useSiteLanguage();
-  const displayCatalogue = (value: string) => language === "en" ? toEnglishCatalogue(value) : language === "hinglish" ? toHinglishCatalogue(value) : value;
+  const displayCatalogue = (value: string) => language === "en" ? toEnglishCatalogue(value) : value;
   const existingCartItem = items.find((item) => item.id === kit.id);
   const [contents, setContents] = useState<KitLine[]>(() => existingCartItem?.kitContents ?? kit.items.map(splitKitLine));
   const [additions, setAdditions] = useState<KitLine[]>(() => existingCartItem?.requestedItems ?? []);
