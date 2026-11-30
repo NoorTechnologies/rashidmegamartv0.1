@@ -27,7 +27,7 @@ export default async function HomePage() {
             <Package size={15} /> GROCERY KITS FOR EVERYDAY NEEDS
           </span>
           <div className="mt-3 flex flex-col items-center sm:mt-5">
-            <Image data-reveal-item src="/images/logo2.png" alt="Rashid Mega Mart Logo" width={110} height={110} priority className="h-16 w-16 object-contain sm:h-24 sm:w-24" />
+            <Image data-reveal-item src="/images/logo.png" alt="Rashid Mega Mart Logo" width={110} height={110} priority className="h-[72px] w-[112px] object-contain sm:h-[88px] sm:w-[140px]" />
             <h1 data-reveal-item className="mt-2 max-w-2xl text-[25px] font-black leading-[1.08] tracking-tight text-[#202124] sm:mt-3 sm:text-4xl md:text-5xl">
               Welcome to <span className="mt-1 block text-[#168447]">Rashid Mega Mart</span>
             </h1>
