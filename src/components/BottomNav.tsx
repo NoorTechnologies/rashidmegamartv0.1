@@ -25,8 +25,8 @@ export default function BottomNav() {
       <header className="pointer-events-none fixed inset-x-0 top-3 z-50 hidden px-4 lg:block">
         <nav aria-label="Main navigation" className="pointer-events-auto relative mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 rounded-full border border-white/80 bg-[linear-gradient(135deg,rgba(255,255,255,.88),rgba(255,254,250,.62))] px-5 shadow-[0_18px_55px_rgba(64,24,32,.13),inset_0_1px_0_rgba(255,255,255,.98)] backdrop-blur-[28px] backdrop-saturate-[180%] xl:px-7">
           <Link href="/" aria-label="Rashid Mega Mart home" className="flex shrink-0 items-center gap-2.5">
-            <Image src="/images/logo2.png" alt="" width={42} height={42} priority className="size-9 object-contain"/>
-            <span className="text-base font-black tracking-tight text-[#30251F]">Rashid Mega Mart</span>
+            <Image src="/images/logo.png" alt="" width={42} height={42} priority className="size-9 object-contain"/>
+            
           </Link>
           <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/55 bg-white/35 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,.8)]">
             <Link href="/" aria-current={isActive("/") ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[12px] font-bold transition-all " + (isActive("/") ? "bg-white/90 text-[#800020] shadow-sm" : "text-[#800020]/75 hover:bg-white/65")}>
