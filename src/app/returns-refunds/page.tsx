@@ -293,10 +293,10 @@ export default function ReturnsRefundsPage() {
               />
             </span>
             <div className="min-w-0">
-              <h2 className="text-sm font-extrabold sm:text-base">
+              <h2 className="text-sm font-extrabold text-[#26372C] sm:text-base">
                 Need help with a delivery?
               </h2>
-              <p className="mt-1 text-[11px] leading-5 text-white/75 sm:text-xs">
+              <p className="mt-1 text-[11px] leading-5 text-[#6F7C70] sm:text-xs">
                 Our store team can guide you through the review.
               </p>
             </div>
