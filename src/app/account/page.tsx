@@ -537,12 +537,12 @@ export default function AccountPage() {
                   <a href="https://wa.me/918962531603" target="_blank" rel="noopener noreferrer" aria-label="Chat with Rashid Mega Mart on WhatsApp" className="flex min-h-[94px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#DCEBDD] bg-white/90 px-2 py-2 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
                     <Image src="/Whatsapp-3d.svg" alt="WhatsApp" width={28} height={28} className="size-7 object-contain"/>
                     <span className="text-[11px] font-extrabold text-[#168447]">WhatsApp</span>
-                    <span className="text-[9px] font-medium leading-3 text-[#77736D]">Bas ek message, shopping ghar tak!</span>
+                    <span className="text-[9px] font-medium leading-3 text-[#77736D]">Just one message, and your groceries are on the way!</span>
                   </a>
                   <a href="tel:+918962531603" aria-label="Call Rashid Mega Mart" className="flex min-h-[94px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#DCE5F5] bg-white/90 px-2 py-2 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
                     <Image src="/Call-3d.svg" alt="Call" width={32} height={32} className="size-8 object-contain"/>
                     <span className="text-[11px] font-extrabold text-[#2867C7]">Call Us</span>
-                    <span className="text-[9px] font-medium leading-3 text-[#77736D]">Ek call, aur hum aapki help ke liye ready!</span>
+                    <span className="text-[9px] font-medium leading-3 text-[#77736D]">One call, and our team is ready to help!</span>
                   </a>
                   <a href="mailto:rashidmohammad11197@gmail.com?subject=Rashid%20Mega%20Mart%20%E2%80%93%20Customer%20Support%20Request&body=Hello%20Rashid%20Mega%20Mart%20Support%20Team%2C%0D%0A%0D%0AI%20need%20assistance%20with%20my%20order%20or%20account.%0D%0A%0D%0AMy%20Name%3A%20%0D%0ARegistered%20Mobile%20Number%3A%20%0D%0AOrder%20ID%20(if%20applicable)%3A%20%0D%0A%0D%0AMy%20Query%3A%0D%0APlease%20describe%20your%20issue%20here.%0D%0A%0D%0AKindly%20help%20me%20resolve%20this%20issue.%0D%0A%0D%0AThank%20you%2C%0D%0ARashid%20Mega%20Mart%20Customer" aria-label="Email Rashid Mega Mart support" className="flex min-h-[94px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#F3E2D2] bg-white/90 px-2 py-2 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
                     <Image src="/Email-3d.svg" alt="Email" width={32} height={32} className="size-8 object-contain"/>
