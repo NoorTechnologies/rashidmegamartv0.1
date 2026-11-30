@@ -564,7 +564,7 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="relative isolate min-h-[calc(100svh-76px)] overflow-hidden bg-[linear-gradient(145deg,#FBF8F0_0%,#F5F0E5_46%,#EEF3E9_100%)] px-3 pb-28 pt-4 sm:px-4">
+    <main className="relative isolate min-h-[calc(100svh-76px)] overflow-hidden bg-[linear-gradient(160deg,#FBFAF6_0%,#F5F4EE_52%,#F1F5EF_100%)] px-3 pb-28 pt-4 sm:px-4">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute -left-24 -top-24 size-64 rounded-full bg-[#E8D9B9]/45 blur-3xl"/>
         <div className="absolute -right-24 top-40 size-72 rounded-full bg-[#D9E9D8]/70 blur-3xl"/>
@@ -578,7 +578,7 @@ export default function AccountPage() {
           <span className="rounded-full border border-[#DDE7D8] bg-white/55 px-2.5 py-1.5 text-[8px] font-black tracking-[.15em] text-[#628066]">REWA · INDIA</span>
         </div>
 
-        <section className="overflow-hidden rounded-[27px] border border-white/90 bg-white/55 shadow-[0_18px_55px_rgba(68,67,43,.13),inset_0_1px_0_rgba(255,255,255,.95)] backdrop-blur-2xl">
+        <section className="overflow-hidden rounded-[24px] border border-white/90 bg-white/65 shadow-[0_14px_42px_rgba(40,52,37,.09),inset_0_1px_0_rgba(255,255,255,.96)] backdrop-blur-2xl">
           <div className="relative overflow-hidden bg-[linear-gradient(125deg,#FFFDF7_0%,#F7F2E7_55%,#EAF2E7_100%)] px-5 pb-4 pt-4">
             <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 size-48 rounded-full border border-white/80 shadow-[0_0_0_20px_rgba(255,255,255,.22),0_0_0_42px_rgba(255,255,255,.14)]"/>
             <div className="relative z-10 flex items-center gap-3">
@@ -587,7 +587,7 @@ export default function AccountPage() {
               </div>
               <div className="min-w-0">
                 <p className="text-[8px] font-black tracking-[.18em] text-[#6D8C6D]">FRESH · LOCAL · TRUSTED</p>
-                <h1 className="mt-1 text-[23px] font-black leading-[1.02] tracking-[-.06em] text-[#253D2B]">Good food.<br/><span className="text-[#168447]">Good every day.</span></h1>
+                <h1 className="mt-1 text-[22px] font-extrabold leading-[1.04] tracking-[-.055em] text-[#253D2B]">Good food.<br/><span className="text-[#168447]">Good every day.</span></h1>
                 <p className="mt-1.5 text-[10px] leading-4 text-[#7C8577]">Everyday groceries, closer to home.</p>
               </div>
             </div>
@@ -601,7 +601,7 @@ export default function AccountPage() {
                 </span>
                 <div>
                   <p className="text-[8px] font-black tracking-[.16em] text-[#7B987B]">YOUR SHOPPING ACCOUNT</p>
-                  <h2 className="text-[21px] font-black leading-tight tracking-[-.05em] text-[#26352A]">{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
+                  <h2 className="text-[20px] font-bold leading-tight tracking-[-.045em] text-[#26352A]">{mode === "signin" ? "Welcome back" : "Create your account"}</h2>
                 </div>
               </div>
               <p className="mt-1.5 pl-10 text-[10px] leading-4 text-[#81897E]">{mode === "signin" ? "Sign in to view orders and shop with ease." : "A few details and you are ready to shop."}</p>
