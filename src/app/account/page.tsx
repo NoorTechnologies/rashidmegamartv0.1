@@ -52,7 +52,6 @@ export default function AccountPage() {
   const [profileError, setProfileError] = useState("");
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [addressesOpen, setAddressesOpen] = useState(false);
-  const [addressLoading, setAddressLoading] = useState(false);
   const [addressFormOpen, setAddressFormOpen] = useState(false);
   const [addressSaving, setAddressSaving] = useState(false);
   const [addressError, setAddressError] = useState("");
@@ -176,7 +175,8 @@ export default function AccountPage() {
     setAddressError("");
     setAddressMessage("");
     try {
-      const saved = await saveCustomerAddress(addressDraft, editingAddressId || undefined);
+      const saveInput = { ...addressDraft, is_default: addressDraft.is_default || addresses.length === 0 };
+      const saved = await saveCustomerAddress(saveInput, editingAddressId || undefined);
       setAddresses(current => {
         const next = editingAddressId ? current.map(item => item.id === saved.id ? saved : item) : [...current, saved];
         return next.map(item => ({ ...item, is_default: item.id === saved.id ? saved.is_default : (saved.is_default ? false : item.is_default) }))
@@ -197,11 +197,12 @@ export default function AccountPage() {
     setAddressError("");
     try {
       await deleteCustomerAddress(addressId);
-      setAddresses(current => {
-        const next = current.filter(item => item.id !== addressId);
-        if (!next.some(item => item.is_default) && next[0]) next[0] = { ...next[0], is_default: true };
-        return next;
-      });
+      let next = addresses.filter(item => item.id !== addressId);
+      if (!next.some(item => item.is_default) && next[0]) {
+        await setDefaultCustomerAddress(next[0].id);
+        next = next.map(item => ({ ...item, is_default: item.id === next[0].id }));
+      }
+      setAddresses(next);
       setAddressMessage("Address deleted.");
     } catch (reason) {
       setAddressError(reason instanceof Error ? reason.message : "Address could not be deleted.");
