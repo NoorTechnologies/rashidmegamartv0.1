@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Truck, Package, Wallet, ClipboardList } from "lucide-react";
 import Footer from "@/components/Footer";
+import SponsoredBanner from "@/components/SponsoredBanner";
 import KitCard from "@/components/KitCard";
 import { getStoreKits } from "@/lib/catalog";
 
@@ -96,6 +97,8 @@ export default async function HomePage() {
           </div>
         )}
       </section>
+
+      <SponsoredBanner fontClassName="font-sans" />
 
       <section data-reveal className="mx-auto w-full max-w-7xl px-3 py-8 min-[480px]:px-5 sm:py-12 md:px-6 lg:px-8">
         <div className="mx-auto mb-6 max-w-2xl text-center sm:mb-8">
