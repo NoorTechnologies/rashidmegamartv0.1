@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/rmmk.png",
+        url: "/images/logo.png",
         alt: "Rashid Mega Mart Grocery Kits",
       },
     ],
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     title: "Affordable Grocery Kits | Rashid Mega Mart",
     description:
       "Explore affordable grocery kits at Rashid Mega Mart.",
-    images: ["/images/rmmk.png"],
+    images: ["/images/logo.png"],
   },
 };
 
