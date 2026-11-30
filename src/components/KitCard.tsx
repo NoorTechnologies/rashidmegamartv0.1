@@ -14,7 +14,7 @@ import {
 import { useCart } from "@/context/CartContext";
 
 import type { GroceryKit } from "@/data/kits";
-import { useSiteLanguage, toEnglishCatalogue, toHinglishCatalogue } from "@/components/LanguageProvider";
+import { useSiteLanguage, toEnglishCatalogue } from "@/components/LanguageProvider";
 
 interface KitCardProps {
   kit: GroceryKit;
@@ -34,7 +34,7 @@ export default function KitCard({ kit, eagerImage = false }: KitCardProps) {
   const { addToCart, items } = useCart();
   const isInCart = items.some((item) => item.id === kit.id);
   const language = useSiteLanguage();
-  const displayCatalogue = (value: string) => language === "en" ? toEnglishCatalogue(value) : language === "hinglish" ? toHinglishCatalogue(value) : value;
+  const displayCatalogue = (value: string) => language === "en" ? toEnglishCatalogue(value) : value;
   const kitImage = kit.image;
 
   const savings =
