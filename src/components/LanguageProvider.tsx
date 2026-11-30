@@ -497,7 +497,6 @@ Object.assign(hindiTranslations, {
   "Browse grocery kits": "किराना किट देखें",
   "Need help? Contact the store": "मदद चाहिए? दुकान से संपर्क करें",
   "Back to Help": "सहायता पर वापस जाएं",
-  "Shipping & Delivery": "शिपिंग और डिलीवरी",
   "Clear information about delivery coverage, charges and how your order reaches you.": "डिलीवरी क्षेत्र, शुल्क और ऑर्डर आप तक कैसे पहुंचेगा—इसकी पूरी जानकारी।",
   "Delivery area & charges": "डिलीवरी क्षेत्र और शुल्क",
   "How delivery works": "डिलीवरी कैसे काम करती है",
