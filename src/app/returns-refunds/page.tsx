@@ -281,9 +281,9 @@ export default function ReturnsRefundsPage() {
           </div>
         </section>
 
-        <section className="mt-6 overflow-hidden rounded-2xl bg-[#155F36] px-4 py-5 text-white shadow-[0_10px_30px_rgba(21,95,54,0.16)] sm:mt-8 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-6">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-[#168447]/15 bg-white/48 px-4 py-5 text-[#254A34] shadow-[0_12px_32px_rgba(30,75,48,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl sm:mt-8 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-6">
           <div className="flex min-w-0 items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/12">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#168447]/10 bg-[#168447]/[0.07]">
               <Image
                 src="/Whatsapp-3d.svg"
                 alt=""
@@ -305,9 +305,9 @@ export default function ReturnsRefundsPage() {
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white px-4 text-xs font-extrabold text-[#155F36] transition hover:bg-[#F1F7EE] sm:mt-0 sm:w-auto"
+            className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#168447]/20 bg-[#168447]/[0.08] px-4 text-xs font-extrabold text-[#155F36] transition hover:bg-[#168447]/[0.13] sm:mt-0 sm:w-auto"
           >
-            Contact on WhatsApp
+            <span>Contact on WhatsApp</span>
             <ArrowRight size={14} />
           </a>
         </section>
