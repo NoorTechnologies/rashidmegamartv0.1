@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-type Language = "en" | "hinglish" | "hi";
+type Language = "en" | "hi";
 
 const LanguageContext = createContext<Language>("en");
 const LanguageToggleContext = createContext<() => void>(() => {});
@@ -21,42 +21,6 @@ export function toEnglishCatalogue(value: string) {
   return result;
 }
 
-const hinglishCatalogueWords: Record<string, string> = {
-  "बोरी किंकी चावल": "Bori Kinki Chawal", "किनकी चावल": "Kinki Chawal", "चावल": "Chawal",
-  "सरसों तेल": "Sarson Tel", "रिफाइंड तेल": "Refined Tel", "तेल": "Tel", "टाटा नमक": "Tata Namak", "नमक": "Namak",
-  "ताज़ा मिर्च": "Taaza Mirch", "मिर्च": "Mirch", "ताज़ा धनिया": "Taaza Dhaniya", "धनिया": "Dhaniya",
-  "ताज़ा हल्दी": "Taazi Haldi", "हल्दी": "Haldi", "आटा": "Aata", "दाल": "Daal", "मिक्स दाल": "Mix Daal",
-  "जीरा": "Jeera", "कोलगेट मंजन": "Colgate Manjan", "मंजन बड़ा": "Bada Manjan", "सर्फ एक्सेल / निरमा": "Surf Excel / Nirma",
-  "कपड़े वाली साबुन": "Kapde wala sabun", "रिन साबुन": "Rin sabun", "नहाने वाला साबुन लक्स": "Lux nahane wala sabun",
-  "नहाने वाला साबुन": "Nahane wala sabun", "बर्तन वाला लिक्विड": "Bartan wala liquid", "बर्तन वाला विम जेल": "Vim bartan gel",
-  "बर्तन वाला साबुन": "Bartan wala sabun", "डेटॉल लिक्विड": "Dettol liquid", "डेटॉल हैंडवॉश": "Dettol handwash",
-  "पास्ता मसाला": "Pasta masala", "पास्ता": "Pasta", "बेसन": "Besan", "पोहा": "Poha", "काली मिर्च": "Kali mirch",
-  "शैम्पू": "Shampoo", "शक्कर": "Shakkar", "चायपत्ती": "Chai patti", "मैजिक मसाला": "Magic masala",
-  "लौंग": "Laung", "विनेगर": "Vinegar", "मखाना": "Makhana", "काजू": "Kaju", "बादाम": "Badam",
-  "सूजी": "Sooji", "देसी घी": "Desi ghee", "आंवला हेयर ऑयल": "Amla hair oil", "ऑल आउट मशीन सेट": "All Out machine set",
-  "मैगी फैमिली पैक": "Maggi family pack", "मैगी मसाला": "Maggi masala", "मैगी": "Maggi", "सौंफ": "Saunf",
-  "छोटी इलायची": "Chhoti elaichi", "जायफल": "Jaiphal", "मूंगफली": "Moongfali", "अगरबत्ती": "Agarbatti",
-  "दालचीनी": "Dalchini", "पत्ता": "Patta", "वाघ बकरी चाय": "Wagh Bakri chai", "किराना": "Kirana",
-  "रोज़मर्रा के सामान": "Rozmarra ka samaan", "ज़रूरी सामान": "Zaroori samaan", "एक ही किट में": "ek hi kit mein",
-  "रोज़मर्रा के उपयोग के": "rozmarra ke istemal ke"
-};
-
-export function toHinglishCatalogue(value: string) {
-  let result = value;
-  for (const [hindi, roman] of Object.entries(hinglishCatalogueWords).sort(([a], [b]) => b.length - a.length)) {
-    result = result.replaceAll(hindi, roman);
-  }
-  return result
-    .replace(/(\d+)\s*किलो/g, "$1 kilo")
-    .replace(/(\d+)\s*लीटर/g, "$1 litre")
-    .replace(/(\d+)\s*ग्राम/g, "$1 gram")
-    .replace(/(\d+)\s*पैकेट/g, "$1 packet")
-    .replace(/(\d+)\s*पीस/g, "$1 piece")
-    .replace(/(\d+)\s*पाउच/g, "$1 pouch")
-    .replace(/(\d+)\s*सेट/g, "$1 set")
-    .replace(/(\d+)\s*बोरी/g, "$1 bori");
-}
-
 const STORAGE_KEY = "rmm-language";
 
 let currentLanguage: Language = "en";
@@ -64,7 +28,7 @@ let currentLanguage: Language = "en";
 function getLanguageSnapshot(): Language {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "hi" || saved === "hinglish" || saved === "en") return saved;
+    if (saved === "hi" || saved === "en") return saved;
   } catch {
     // Fall back to the in-memory language when browser storage is unavailable.
   }
@@ -449,174 +413,69 @@ Object.assign(translations, {
 
 const hindiTranslations = { ...translations };
 
-const hinglishTranslations: Record<string, string> = {
-  "SMART GROCERY KITS": "Smart Grocery Kits",
-  "Explore Grocery Kits": "Grocery Kits Dekhein",
-  "Value-packed combos": "Budget-friendly Combos",
-  "Delivery on confirmation": "Confirm hone par Delivery",
-  "Grocery Shopping, Made Easier": "Grocery Shopping Ab Easy",
-  "Why Choose Us?": "Humein Kyun Choose Karein?",
-  "Market Jaane Ka Time Nahi?": "Market Jaane ka Time Nahi?",
-  "WhatsApp Par Poochhein": "WhatsApp par Poochhein",
-  "Ready Kits Dekhein": "Ready Kits Dekhein",
-  "Our Grocery Kits": "Hamari Grocery Kits",
-  "View All": "Sabhi Dekhein",
-  "Reset": "Reset",
-  "Customize": "Customize Karein",
-  "Your cart is empty": "Aapka cart abhi khaali hai",
-  "Your suggestion matters": "Aapka Suggestion Important Hai",
-  "Your name": "Aapka Naam",
-  "You may also need": "Ye Items Bhi Kaam Aa Sakte Hain",
-  "Explore all kits": "Saari Kits Dekhein",
-  "Available Kit Deals": "Available Kit Deals",
-  "Ask for today’s active coupon": "Aaj ka active coupon poochhein",
-  "Get coupon on WhatsApp": "WhatsApp par coupon lein",
-  "Your cart": "Aapka Cart",
-  "Items in this kit": "Is Kit Mein Items",
-  "Add to cart": "Cart Mein Add Karein",
-  "Proceed to checkout": "Order Aage Badhaayein",
-  "Order summary": "Order Summary",
-  "Subtotal": "Subtotal",
-  "Continue shopping": "Shopping Jaari Rakhein",
-  "Back to Kits": "Kits Par Wapas Jayein",
-  "Special Kit Price": "Special Kit Price",
-  "BEST OFFER PRICE": "BEST OFFER PRICE",
-  "SPECIAL KIT OFFER": "SPECIAL KIT OFFER",
-  "items ready for checkout": "items checkout ke liye ready",
-  "Grocery kits will be available soon.": "Grocery kits jald available hongi.",
-  "Build your own combo": "Apna combo banayein",
-  "items selected": "items select kiye",
-  "included": "included",
-  "Try: Aata, Chini, Detergent...": "Jaise: Aata, Chini, Detergent...",
-  "Update My Customized Kit": "Meri Customized Kit Update Karein",
-  "Add Customized Kit to Cart": "Customized Kit Cart Mein Add Karein",
-  "Live Kit Calculator": "Live Kit Calculator",
-  "Kit base total": "Kit ka base total",
-  "Extra / customized items": "Extra / customized items",
-  "Owner quote pending": "Owner quote pending",
-  "Kit price × kit quantity": "Kit price × kit quantity",
-  "Quantity buttons recalculate this total instantly. Editing quantities inside a kit changes your item request, not the fixed bundle price.": "Quantity buttons se total turant update hota hai. Kit ke andar quantity edit karne se item request badlegi, fixed bundle price nahi.",
-  "Ek kit mein zaroori samaan, ek saath smart deal mein.": "Ek kit mein zaroori samaan, ek saath smart deal mein.",
-  "Alag-alag kharidne se pehle apna total compare karein. Aapke customized order ka best possible final price Rashid Mega Mart ke owner WhatsApp par confirm karenge.": "Alag-alag kharidne se pehle total compare karein. Customized order ka final price Rashid Mega Mart ke owner WhatsApp par confirm karenge.",
-  "Delivery charge": "Delivery charge",
-  "WhatsApp par confirm": "WhatsApp par confirm",
-  "Suggestions": "Suggestions",
-  "Suggested items are added as extras. Their prices will be confirmed by the store on WhatsApp.": "Suggested items extras mein add honge. Inki price store WhatsApp par confirm karega.",
-  "Added extras · price confirmation pending": "Extra items add hue · price confirmation pending",
-  "Order confirmation and final charges will be shared by the store.": "Order confirmation aur final charges store share karega.",
-  "Delivery details are subject to store confirmation.": "Delivery details store confirmation par depend hain.",
-  "Delivery Address (Optional)": "Delivery Address (Optional)",
-  "Bas naam aur mobile number bharein. Address baad mein WhatsApp par bhi confirm kar sakte hain.": "Bas naam aur mobile number bharein. Address baad mein WhatsApp par bhi confirm kar sakte hain.",
-  "Agar delivery chahiye: house no., area, landmark": "Delivery chahiye to house no., area, landmark likhein",
-  "Grocery Quantity Calculator": "Grocery Quantity Calculator",
-  "Item rates will be added after owner confirmation.": "Owner confirm karne ke baad item rates add honge.",
-  "rates pending": "rates pending",
-  "Rate pending": "Rate pending",
-  "Customized item total": "Customized items ka total",
-  "Final calculation appears when all item rates are set.": "Sabhi item rates set hone par final calculation dikhegi.",
-  "Calculated from confirmed store rates.": "Store ke confirmed rates se calculated.",
-  "Customized grocery estimate": "Customized grocery estimate",
-  "Rates pending": "Rates pending",
-  "Included in estimate when rates are set": "Rates set hone par estimate mein included",
-  "Customized item breakdown": "Customized items ka breakdown",
-  "item rates need owner confirmation": "item rates owner se confirm hone baaki",
-  "When every grocery rate is confirmed, the calculator uses (requested quantity ÷ rate quantity) × rate price, then multiplies by kit quantity. Until then, the listed bundle total remains visible separately.": "Jab sabhi grocery rates confirm ho jayenge, calculator (requested quantity ÷ rate quantity) × rate price karega, phir kit quantity se multiply karega. Tab tak listed bundle total alag dikhega.",
-  "Every kit shows its listed price and included essentials.": "Har kit ki listed price aur included essentials dekhein.",
-  "Prices and kit contents are subject to store confirmation. No unverified discount is applied.": "Prices aur kit contents store confirmation par depend hain. Bina verify ki discount apply nahi hoti.",
-  "Explore our available ready-made grocery kits, compare what is included and choose the one that fits your home.": "Available ready-made grocery kits dekhein, included items compare karein aur apne ghar ke liye sahi kit chunein.",
-  "A little extra saving": "Thodi extra saving",
-  "starts with the right coupon.": "Sahi coupon se shuru hoti hai.",
-  "Check with our store for current coupon availability, eligible kits and offer terms before placing your order.": "Order se pehle current coupon availability, eligible kits aur offer terms store se confirm karein.",
-  "Store-confirmed offers": "Store-confirmed offers",
-  "Coupon codes and discounts are shared only after the store confirms the current offer. Ask us which coupon applies to your selected kit.": "Coupon codes aur discounts store ke current offer confirm karne ke baad hi share hote hain. Apni selected kit ke liye applicable coupon poochhein.",
-  "Verified before checkout": "Checkout se pehle verified",
-  "The store confirms coupon validity, eligible kits and final payable amount on WhatsApp.": "Store WhatsApp par coupon validity, eligible kits aur final payable amount confirm karta hai.",
-  "No expired code surprises": "Expired code ka surprise nahi",
-  "We do not display made-up coupon codes or discounts that have not been approved by the store.": "Hum fake coupon codes ya store se approve na hui discounts display nahi karte.",
-  "Explore Top Deals": "Top Deals dekhein",
-  "Grocery": "Kirana",
-  "Grocery Kit": "Kirana Kit",
-  "Grocery Kits": "Kirana Kits",
-  "Products in this kit": "Is kit mein samaan",
-  "Products": "Samaan",
-  "Clear search": "Search hataayein",
-  "Availability": "Availability",
-  "Sort:": "Sort karein:",
-  "Featured": "Featured",
-  "Price: Low to High": "Price: kam se zyada",
-  "Price: High to Low": "Price: zyada se kam",
-  "Name: A to Z": "Naam: A se Z",
-  "No kits found": "Koi kit nahi mili",
-  "Try another search or change the filters.": "Dusra search karein ya filters badlein.",
-  "Reset Filters": "Filters reset karein",
-  "Cart": "Cart",
-  "Contact": "Sampark",
-  "Language": "Bhasha",
-  "English": "English",
-  "Hindi": "Hindi",
-  "Current language:": "Abhi ki language:",
-  "Switch to": "Badlein:",
-
-  "MERI JAAN SPECIAL • BEST OFFERS": "Meri jaan special • best offers",
-  "BEST OFFER · KITS STARTING AT": "Special offer · Kits ki starting price",
-  "Add grocery item": "Grocery item add karein",
-  "New item quantity": "Naye item ki quantity",
-  "Remove": "Hataayein",
+const englishOverrides: Record<string, string> = {
+  "Bas ek message, shopping ghar tak!": "Just one message, and your groceries are on the way!",
+  "Ek call, aur hum aapki help ke liye ready!": "One call, and our team is ready to help!",
+  "Apni baat likhiye, hum zaroor sunenge!": "Send us a message. We are always happy to listen.",
+  "Market ke chakkar aur fixed grocery combos ki tension chhodiye. Apni zaroorat batayein, humse ghar baithe baat karein.": "Skip market trips and fixed grocery combos. Tell us what you need and talk to our team from home.",
+  "Market Jaane Ka Time Nahi?": "No time to visit the market?",
+  "Ghar baithe WhatsApp par apni grocery list bhej dijiye.": "Send your grocery list on WhatsApp from the comfort of your home.",
+  "Ready Kit Ke Baare Mein Jankari Chahiye?": "Want to know more about our ready-made kits?",
+  "Available grocery kits ke products aur details WhatsApp par poochhein.": "Ask us on WhatsApp about available grocery kits, products and details.",
+  "Budget Ka Rakhna Hai Dhyan?": "Shopping within a budget?",
+  "Apne budget ke hisaab se available ready-made kits dekhein.": "Explore ready-made kits that suit your budget.",
+  "Monthly Grocery Manage Karna Mushkil?": "Finding it difficult to manage monthly groceries?",
+  "Monthly needs ke liye available kits dekhein aur order details confirm karein.": "Explore kits for your monthly needs and confirm your order details.",
+  "Apni Zaroorat Ki Kit Khud Banayein": "Build a grocery kit that suits your needs",
+  "Ready-made kit ke items badlein, quantity set karein aur apni pasand ke grocery items add karein.": "Change items in a ready-made kit, adjust quantities and add the groceries you need.",
+  "WhatsApp Par Poochhein": "Ask us on WhatsApp",
+  "Ready Kits Dekhein": "Explore ready-made kits",
+  "Apni Grocery Kit Suggest Karein": "Suggest a grocery kit",
+  "Koi item ya kit chahiye jo yahan nahi mili? Humein batayein — hum aapki suggestion dekhenge.": "Looking for an item or a kit you cannot find here? Tell us and we will review your suggestion.",
+  "Aapka naam (optional)": "Your name (optional)",
+  "Kaun si kit ya grocery items chahiye? Quantity bhi likh sakte hain...": "Which kit or grocery items do you need? You can include quantities too...",
+  "WhatsApp Par Suggest Karein": "Send your suggestion on WhatsApp",
+  "Suggestion WhatsApp par store ko bheji jayegi. Order ya price confirmation nahi hai.": "Your suggestion will be sent to the store on WhatsApp. This is not an order or price confirmation.",
+  "Apni pasand ki grocery kit chunein aur shopping shuru karein.": "Choose a grocery kit you like and start shopping.",
+  "Quantity badalte hi base subtotal update hota hai. Extra-item rates, final payable amount aur delivery charges store WhatsApp par confirm karega.": "The base subtotal updates when you change quantities. The store will confirm extra-item rates, the final payable amount and delivery charges on WhatsApp.",
+  "Aapke cart ke saare items safe rahenge. Email aur password se sign in karein ya naya account banayein. Sign in ke baad aap wapas isi cart par aa jayenge.": "Your cart items will be saved. Sign in with your email and password or create a new account. You will return to this cart after signing in.",
+  "Apni delivery details bharein. Order place karne ke liye email account se sign in karein.": "Enter your delivery details. Sign in with your email account to place your order.",
+  "Account sign-in se aapki order history secure rahegi. No OTP.": "Signing in keeps your order history secure. No OTP required.",
+  "Samaan, quantity aur rate — bas zaroori details.": "Items, quantities and rates — all the details you need.",
+  "Samaan": "Items",
+  "Abhi koi item nahi hai.": "There are no items yet.",
+  "Naya samaan add karein": "Add a new item",
+  "Jin items ke rates confirm nahi hue hain, unke saamne “Pending” dikhega. Final rate store confirm karega.": "Items with unconfirmed rates will show “Pending”. The store will confirm the final rates.",
+  "Item ka naam likhein.": "Enter an item name.",
+  "Ye item pehle se list mein hai.": "This item is already on the list.",
+  "Item ya quantity bahut lambi hai.": "The item name or quantity is too long.",
   "Item rates × kit quantity": "Item rates × kit quantity",
-  "Listed kit price × kit quantity · customized quote pending": "Listed kit price × kit quantity · customized quote pending",
-  "Extra items": "Extra items",
-
+  "Bas naam aur mobile number bharein. Address baad mein WhatsApp par bhi confirm kar sakte hain.": "Just enter your name and mobile number. You can also confirm your address later on WhatsApp.",
+  "Agar delivery chahiye: house no., area, landmark": "For delivery, enter your house number, area and landmark",
+  "Store ke doosre listed items ya apni zaroorat ka koi item likhein.": "Choose another listed store item or enter something you need.",
+  "Jaise: Aata, chini, detergent...": "For example: flour, sugar, detergent...",
+  "Aur grocery add karein": "Add more groceries",
+  "Jo chahiye rakhein, quantity badlein ya item hata dein.": "Keep what you need, change quantities or remove items.",
+  "Kit mein shamil": "Included in this kit",
+  "Kit ke sabhi original items remove ho gaye. Neeche naye items add kar sakte hain.": "All original kit items have been removed. You can add new items below.",
+  "Cart mein abhi listed base kit price dikhega. Customized contents, extra-item rates aur final amount store WhatsApp par confirm karega.": "The listed base kit price will appear in your cart. The store will confirm customized contents, extra-item rates and the final amount on WhatsApp.",
+  "Customized Kit Cart Mein Add Karein": "Add customized kit to cart",
+  "Abhi aapke cart mein koi product nahi hai. Apni pasand ki grocery kits dekhein aur shopping shuru karein.": "Your cart is empty. Explore grocery kits you like and start shopping."
 };
-
-const DEVANAGARI_CONSONANTS: Record<string, string> = {
-  क:"k", ख:"kh", ग:"g", घ:"gh", ङ:"ng", च:"ch", छ:"chh", ज:"j", झ:"jh", ञ:"ny",
-  ट:"t", ठ:"th", ड:"d", ढ:"dh", ण:"n", त:"t", थ:"th", द:"d", ध:"dh", न:"n",
-  प:"p", फ:"ph", ब:"b", भ:"bh", म:"m", य:"y", र:"r", ल:"l", व:"v", श:"sh", ष:"sh", स:"s", ह:"h"
-};
-const DEVANAGARI_VOWELS: Record<string, string> = {
-  अ:"a", आ:"aa", इ:"i", ई:"ee", उ:"u", ऊ:"oo", ऋ:"ri", ए:"e", ऐ:"ai", ओ:"o", औ:"au"
-};
-const DEVANAGARI_MATRAS: Record<string, string> = {
-  "ा":"aa", "ि":"i", "ी":"ee", "ु":"u", "ू":"oo", "ृ":"ri", "े":"e", "ै":"ai", "ो":"o", "ौ":"au"
-};
-
-function transliterateHindi(value: string) {
-  const chars = Array.from(value.replaceAll("क्ष", "ksh").replaceAll("ज्ञ", "gya").replaceAll("त्र", "tra"));
-  let output = "";
-  for (let index = 0; index < chars.length; index += 1) {
-    const char = chars[index];
-    if (DEVANAGARI_CONSONANTS[char]) {
-      output += DEVANAGARI_CONSONANTS[char];
-      const next = chars[index + 1];
-      if (next && DEVANAGARI_MATRAS[next]) {
-        output += DEVANAGARI_MATRAS[next];
-        index += 1;
-      } else if (next === "्") {
-        index += 1;
-      } else {
-        output += "a";
-      }
-    } else if (DEVANAGARI_VOWELS[char]) {
-      output += DEVANAGARI_VOWELS[char];
-    } else if (DEVANAGARI_MATRAS[char]) {
-      output += DEVANAGARI_MATRAS[char];
-    } else if (char === "ं" || char === "ँ") {
-      output += "n";
-    } else if (char === "ः") {
-      output += "h";
-    } else if (char === "़" || char === "्") {
-      continue;
-    } else {
-      output += char;
-    }
-  }
-  return output.replace(/a(?=[\s.,!?।]|$)/g, "");
-}
-
-for (const [source, target] of Object.entries(translations)) {
-  if (!hinglishTranslations[source]) hinglishTranslations[source] = transliterateHindi(target);
-}
-
+Object.assign(hindiTranslations, {
+  "Bas ek message, shopping ghar tak!": "बस एक मैसेज, किराने का सामान आपके घर तक!",
+  "Ek call, aur hum aapki help ke liye ready!": "एक कॉल करें, हमारी टीम आपकी मदद के लिए तैयार है!",
+  "Apni baat likhiye, hum zaroor sunenge!": "अपनी बात लिखें, हम ज़रूर सुनेंगे!",
+  "Samaan, quantity aur rate — bas zaroori details.": "सामान, मात्रा और कीमत — सभी ज़रूरी जानकारी।",
+  "Samaan": "सामान",
+  "Abhi koi item nahi hai.": "अभी कोई सामान नहीं है।",
+  "Naya samaan add karein": "नया सामान जोड़ें",
+  "Jin items ke rates confirm nahi hue hain, unke saamne “Pending” dikhega. Final rate store confirm karega.": "जिन सामानों की कीमत की पुष्टि नहीं हुई है, उनके सामने “बाकी” दिखेगा। अंतिम कीमत दुकान बताएगी।",
+  "No time to visit the market?": "क्या बाज़ार जाने का समय नहीं है?",
+  "Just one message, and your groceries are on the way!": "बस एक संदेश भेजें और किराने का सामान आपके घर पहुँच जाएगा!",
+  "One call, and our team is ready to help!": "एक कॉल करें, हमारी टीम आपकी मदद के लिए तैयार है!",
+  "Send us a message. We are always happy to listen.": "हमें संदेश भेजें। हम आपकी बात ज़रूर सुनेंगे।"
+});
 function translateText(value: string, dictionary: Record<string, string> = translations) {
   const trimmed = value.trim();
   if (!trimmed) return value;
@@ -669,7 +528,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       const current = node.nodeValue ?? "";
       const record = textOriginals.current.get(node);
       const original = record && current === record.translated ? record.original : current;
-      const translated = nextLanguage === "en" ? original : translateText(original, nextLanguage === "hi" ? hindiTranslations : hinglishTranslations);
+      const translated = nextLanguage === "en" ? translateText(original, englishOverrides) : translateText(original, hindiTranslations);
       textOriginals.current.set(node, { original, translated });
       if (current !== translated) node.nodeValue = translated;
     }
@@ -692,7 +551,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    document.documentElement.lang = nextLanguage === "hi" ? "hi-IN" : nextLanguage === "hinglish" ? "hi-Latn" : "en-IN";
+    document.documentElement.lang = nextLanguage === "hi" ? "hi-IN" : "en-IN";
   }, []);
 
   useEffect(() => {
@@ -719,7 +578,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   };
 
   const toggleLanguage = () => {
-    const next: Language = language === "en" ? "hinglish" : language === "hinglish" ? "hi" : "en";
+    const next: Language = language === "en" ? "hi" : "en";
     setLanguage(next);
   };
 
