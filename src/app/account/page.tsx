@@ -6,7 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, UserRound, ShoppingBag,
   Package, LogOut, ChevronRight, ShieldCheck, Clock3, MapPin,
-  Headset
+  Headset, Truck, CreditCard, Store
 } from "lucide-react";
 import {
   signInWithPassword, signUpWithPassword, getValidCustomerSession,
