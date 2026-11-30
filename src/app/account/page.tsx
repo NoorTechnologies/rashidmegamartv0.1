@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, UserRound, ShoppingBag,
   Package, LogOut, ChevronRight, ShieldCheck, Clock3, MapPin, Heart,
-  Headset, Settings
+  Headset
 } from "lucide-react";
 import {
   signInWithPassword, signUpWithPassword, getValidCustomerSession,
@@ -42,7 +42,7 @@ export default function AccountPage() {
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [profileName, setProfileName] = useState("");
   const [profilePhone, setProfilePhone] = useState("");
   const [profileBusy, setProfileBusy] = useState(false);
@@ -145,7 +145,7 @@ export default function AccountPage() {
     const initials = displayName.trim().charAt(0).toUpperCase() || "N";
     const accountRows = [
       { title: "My Orders", description: "Track and manage orders", href: "/orders", Icon: Package },
-      { title: "Personal Information", description: "Name, email and password", href: "/account?section=personal", Icon: UserRound },
+      { title: "Edit Profile", description: "Update your name and mobile number", href: "#edit-profile", Icon: UserRound },
       { title: "Saved Addresses", description: "Manage delivery addresses", href: "/account?section=addresses", Icon: MapPin },
       { title: "My Wishlist", description: "Your saved products", href: "/account?section=wishlist", Icon: Heart },
     ];
@@ -153,37 +153,9 @@ export default function AccountPage() {
     return (
       <main className="min-h-[75vh] bg-[#FAF7EF] px-3 py-5 pb-32 text-[#202124] sm:px-5 sm:py-8">
         <section className="mx-auto w-full max-w-3xl overflow-hidden rounded-[22px] border border-[#E8DFD1] bg-white shadow-sm">
-          <div className="flex items-center justify-between px-3 pt-3 sm:px-4">
+          <div className="px-3 pt-3 sm:px-4">
             <h1 className="text-[15px] font-bold tracking-tight text-[#202124]">My Account</h1>
-            <button type="button" aria-label="Account settings" aria-expanded={settingsOpen} onClick={() => { setSettingsOpen(value => !value); setProfileMessage(""); setProfileError(""); }} className="flex size-8 items-center justify-center rounded-full text-[#800020] transition hover:bg-[#800020]/[0.07] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
-              <Settings size={17} />
-            </button>
           </div>
-
-          {settingsOpen && (
-            <form onSubmit={handleProfileSave} className="mx-3 mb-3 rounded-2xl border border-[#E8DFD1] bg-[#FFFEFB] p-4 sm:mx-4">
-              <div className="mb-3 flex items-start justify-between gap-3">
-                <div><h2 className="text-sm font-bold text-[#29231F]">Edit profile</h2><p className="mt-1 text-[11px] text-[#817A74]">Update the details used for your account.</p></div>
-                <span className="rounded-full bg-[#EAF3E6] px-2 py-1 text-[10px] font-semibold text-[#315F35]">Settings</span>
-              </div>
-              <label className="mb-3 block text-xs font-semibold text-[#30251F]">Full name
-                <input required minLength={2} maxLength={80} autoComplete="name" value={profileName} onChange={event => setProfileName(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-white px-3 text-sm outline-none focus:border-[#168447]" placeholder="Your full name" />
-              </label>
-              <label className="mb-3 block text-xs font-semibold text-[#30251F]">Email address
-                <input type="email" value={customer.user.email || ""} readOnly className="mt-1.5 min-h-11 w-full cursor-not-allowed rounded-xl border border-[#E8DFD1] bg-[#F5F2EA] px-3 text-sm text-[#817A74] outline-none" />
-                <span className="mt-1 block text-[10px] font-normal text-[#817A74]">Email change is not available here.</span>
-              </label>
-              <label className="mb-3 block text-xs font-semibold text-[#30251F]">Mobile number
-                <input type="tel" inputMode="numeric" autoComplete="tel" maxLength={10} pattern="[6-9][0-9]{9}" value={profilePhone} onChange={event => setProfilePhone(event.target.value.replace(/\\D/g, "").slice(0, 10))} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-white px-3 text-sm outline-none focus:border-[#168447]" placeholder="10-digit mobile number" />
-              </label>
-              {profileError && <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{profileError}</p>}
-              {profileMessage && <p role="status" className="mb-3 rounded-lg bg-[#EAF3E6] px-3 py-2 text-xs text-[#315F35]">{profileMessage}</p>}
-              <div className="flex gap-2">
-                <button type="button" onClick={() => setSettingsOpen(false)} className="min-h-10 flex-1 rounded-xl border border-[#E8DFD1] px-3 text-xs font-bold text-[#5F574E]">Close</button>
-                <button type="submit" disabled={profileBusy} className="min-h-10 flex-1 rounded-xl bg-[#168447] px-3 text-xs font-bold text-white disabled:opacity-60">{profileBusy ? "Saving…" : "Save changes"}</button>
-              </div>
-            </form>
-          )}
 
           <div className="flex items-center gap-3 px-3 pb-3 pt-2 sm:px-4">
             <span className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-[#F3E7E8] text-[20px] font-semibold text-[#963846]">
@@ -213,18 +185,55 @@ export default function AccountPage() {
 
           <div className="px-3 pb-2 sm:px-4">
             <div className="space-y-0.5">
-              {accountRows.map(({ title, description, href, Icon }) => (
-                <Link key={title} href={href} className="group flex min-h-[51px] items-center gap-3 rounded-lg py-1.5 transition hover:bg-[#FAF7EF]">
-                  <span className="flex w-[17px] shrink-0 items-center justify-center text-[#A83D50]">
-                    <Icon size={17} strokeWidth={1.8} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <strong className="block text-[13px] font-bold leading-[18px] text-[#29231F]">{title}</strong>
-                    <small className="block text-[10px] leading-[15px] text-[#817A74]">{description}</small>
-                  </span>
-                  <ChevronRight size={17} className="shrink-0 text-[#817A74] transition group-hover:translate-x-0.5" />
-                </Link>
-              ))}
+              {accountRows.map(({ title, description, href, Icon }) => {
+                const content = (
+                  <>
+                    <span className="flex w-[17px] shrink-0 items-center justify-center text-[#A83D50]">
+                      <Icon size={17} strokeWidth={1.8} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <strong className="block text-[13px] font-bold leading-[18px] text-[#29231F]">{title}</strong>
+                      <small className="block text-[10px] leading-[15px] text-[#817A74]">{description}</small>
+                    </span>
+                    <ChevronRight size={17} className="shrink-0 text-[#817A74] transition group-hover:translate-x-0.5" />
+                  </>
+                );
+                return title === "Edit Profile" ? (
+                  <button key={title} type="button" aria-expanded={profileOpen} aria-controls="edit-profile" onClick={() => { setProfileOpen(value => !value); setProfileMessage(""); setProfileError(""); }} className="group flex min-h-[51px] w-full items-center gap-3 rounded-lg py-1.5 text-left transition hover:bg-[#FAF7EF]">
+                    {content}
+                  </button>
+                ) : (
+                  <Link key={title} href={href} className="group flex min-h-[51px] items-center gap-3 rounded-lg py-1.5 transition hover:bg-[#FAF7EF]">
+                    {content}
+                  </Link>
+                );
+              })}
+
+              {profileOpen && (
+                <form id="edit-profile" onSubmit={handleProfileSave} className="my-3 rounded-2xl border border-[#E8DFD1] bg-[#FFFEFB] p-4">
+                  <div className="mb-3">
+                    <h2 className="text-sm font-bold text-[#29231F]">Edit Profile</h2>
+                    <p className="mt-1 text-[11px] text-[#817A74]">Keep your account and delivery contact details up to date.</p>
+                  </div>
+                  <label className="mb-3 block text-xs font-semibold text-[#30251F]">Full name
+                    <input required minLength={2} maxLength={80} autoComplete="name" value={profileName} onChange={event => setProfileName(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-white px-3 text-sm outline-none focus:border-[#168447]" placeholder="Your full name" />
+                  </label>
+                  <label className="mb-3 block text-xs font-semibold text-[#30251F]">Email address
+                    <input type="email" value={customer.user.email || ""} readOnly className="mt-1.5 min-h-11 w-full cursor-not-allowed rounded-xl border border-[#E8DFD1] bg-[#F5F2EA] px-3 text-sm text-[#817A74] outline-none" />
+                    <span className="mt-1 block text-[10px] font-normal text-[#817A74]">Email address cannot be changed here.</span>
+                  </label>
+                  <label className="mb-3 block text-xs font-semibold text-[#30251F]">Mobile number
+                    <input type="tel" inputMode="numeric" autoComplete="tel" maxLength={10} pattern="[6-9][0-9]{9}" value={profilePhone} onChange={event => setProfilePhone(event.target.value.replace(/\D/g, "").slice(0, 10))} className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E8DFD1] bg-white px-3 text-sm outline-none focus:border-[#168447]" placeholder="Enter 10-digit mobile number" />
+                    <span className="mt-1 block text-[10px] font-normal text-[#817A74]">Enter 10 digits starting with 6, 7, 8 or 9.</span>
+                  </label>
+                  {profileError && <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{profileError}</p>}
+                  {profileMessage && <p role="status" className="mb-3 rounded-lg bg-[#EAF3E6] px-3 py-2 text-xs text-[#315F35]">{profileMessage}</p>}
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => setProfileOpen(false)} className="min-h-10 flex-1 rounded-xl border border-[#E8DFD1] px-3 text-xs font-bold text-[#5F574E]">Close</button>
+                    <button type="submit" disabled={profileBusy} className="min-h-10 flex-1 rounded-xl bg-[#168447] px-3 text-xs font-bold text-white disabled:opacity-60">{profileBusy ? "Saving…" : "Save changes"}</button>
+                  </div>
+                </form>
+              )}
 
               <a href="https://wa.me/918962531603" target="_blank" rel="noopener noreferrer" className="group flex min-h-[51px] items-center gap-3 rounded-lg py-1.5 transition hover:bg-[#FAF7EF]">
                 <span className="flex w-[17px] shrink-0 items-center justify-center text-[#A83D50]"><Headset size={17} strokeWidth={1.8} /></span>
