@@ -229,7 +229,7 @@ export default function CartPage() {
           </div>
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#168447]">Rashid Mega Mart</p>
           <h1 className="mt-2 text-2xl font-black text-[#202124]">Your cart is empty</h1>
-          <p className="mt-2 text-sm text-[#686868]">Apni pasand ki grocery kit chunein aur shopping shuru karein.</p>
+          <p className="mt-2 text-sm text-[#686868]">Choose a grocery kit you like and start shopping.</p>
           <Link href="/kits" className="rmm-button-primary mt-6 min-h-12 rounded-xl px-7 py-3 text-sm">
             <ShoppingBag size={17} /> Browse Grocery Kits
           </Link>
@@ -337,7 +337,7 @@ export default function CartPage() {
                   <span className="text-sm font-bold text-[#5E574E]">Kit base subtotal</span>
                   <span aria-live="polite" className="text-2xl font-black tabular-nums text-[#168447]">{formatPrice(subtotal)}</span>
                 </div>
-                <p className="mt-2 text-[11px] leading-5 text-[#686868]">Quantity badalte hi base subtotal update hota hai. Extra-item rates, final payable amount aur delivery charges store WhatsApp par confirm karega.</p>
+                <p className="mt-2 text-[11px] leading-5 text-[#686868]">The base subtotal updates when you change quantities. The store will confirm extra-item rates, the final payable amount and delivery charges on WhatsApp.</p>
               </div>
             </section>
 
@@ -354,7 +354,7 @@ export default function CartPage() {
                 </div>
                 <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#168447]">One quick step</p>
                 <h2 className="mt-1 text-lg font-black text-[#202124]">Sign in to place your order</h2>
-                <p className="mt-2 text-xs leading-5 text-[#686868]">Aapke cart ke saare items safe rahenge. Email aur password se sign in karein ya naya account banayein. Sign in ke baad aap wapas isi cart par aa jayenge.</p>
+                <p className="mt-2 text-xs leading-5 text-[#686868]">Your cart items will be saved. Sign in with your email and password or create a new account. You will return to this cart after signing in.</p>
                 <Link href="/account?next=%2Fcart" className="mt-5 flex min-h-12 w-full items-center justify-center rounded-xl bg-[#168447] px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#106B38]">
                   Sign in / Create account
                 </Link>
@@ -363,8 +363,8 @@ export default function CartPage() {
             ) :             <form id="cart-checkout" onSubmit={handleWhatsAppEnquiry} className="space-y-3 rounded-2xl border border-[#E8DFD1] bg-white p-4 shadow-sm sm:p-5">
               <div>
                 <h2 className="text-lg font-black text-[#202124]">Place Order via WhatsApp</h2>
-                <p className="mt-1 text-xs text-[#686868]">Apni delivery details bharein. Order place karne ke liye email account se sign in karein.</p>
-                <p className="mt-1 text-[10px] text-[#81796F]">Account sign-in se aapki order history secure rahegi. No OTP.</p>
+                <p className="mt-1 text-xs text-[#686868]">Enter your delivery details. Sign in with your email account to place your order.</p>
+                <p className="mt-1 text-[10px] text-[#81796F]">Signing in keeps your order history secure. No OTP required.</p>
               </div>
               <label className="block text-xs font-bold text-[#202124]">
                 Your name *
