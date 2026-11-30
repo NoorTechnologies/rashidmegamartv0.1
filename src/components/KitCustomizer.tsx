@@ -60,9 +60,9 @@ export default function KitCustomizer({ kit }: { kit: GroceryKit }) {
   const handleAdd = () => {
     const cleanName = newItem.trim();
     const cleanQuantity = newQuantity.trim();
-    if (!cleanName) return setError("Item ka naam likhein.");
-    if (!isValidGroceryQuantity(cleanQuantity)) return setError("Quantity likhein, jaise 500g, 1kg, 2 litre ya 1 piece.");
-    if (allLines.some((line) => line.name.toLowerCase() === cleanName.toLowerCase())) return setError("Ye item pehle se list mein hai.");
+    if (!cleanName) return setError("Enter an item name.");
+    if (!isValidGroceryQuantity(cleanQuantity)) return setError("Enter a quantity, e.g. 500 g, 1 kg, 2 litres or 1 piece.");
+    if (allLines.some((line) => line.name.toLowerCase() === cleanName.toLowerCase())) return setError("This item is already on the list.");
     if (allLines.length >= 50 || additions.length >= 25) return setError("Maximum item limit reached.");
     saveContents(contents, [...additions, { name: cleanName, quantity: cleanQuantity }]);
     setNewItem("");
@@ -79,13 +79,13 @@ export default function KitCustomizer({ kit }: { kit: GroceryKit }) {
     <section data-reveal className="rmm-customizer mt-4 overflow-hidden rounded-2xl border border-[#D8CBB8] bg-white shadow-[0_5px_18px_rgba(32,33,36,0.06)] sm:mt-5" aria-labelledby="customize-kit-title">
       <div className="bg-[#168447] px-3 py-3 text-white sm:px-4">
         <h2 id="customize-kit-title" className="text-base font-black leading-tight sm:text-lg">Grocery Items</h2>
-        <p className="mt-0.5 text-[10px] font-medium text-white/85 sm:text-xs">Samaan, quantity aur rate — bas zaroori details.</p>
+        <p className="mt-0.5 text-[10px] font-medium text-white/85 sm:text-xs">Items, quantities and rates — all the details you need.</p>
       </div>
 
       <div className="p-3 sm:p-4">
         <div className="overflow-hidden rounded-xl border border-[#E8DFD1]">
           <div className="grid grid-cols-[minmax(0,1fr)_88px_82px] gap-2 bg-[#F1EBDD] px-3 py-2.5 text-[10px] font-black uppercase tracking-wide text-[#625F56] sm:grid-cols-[minmax(0,1fr)_120px_110px] sm:text-xs">
-            <span>Samaan</span><span className="text-center">Quantity</span><span className="text-right">Rate</span>
+            <span>Items</span><span className="text-center">Quantity</span><span className="text-right">Rate</span>
           </div>
           {allLines.map((line, index) => (
             <div key={`${line.name}-${index}`} className="grid grid-cols-[minmax(0,1fr)_88px_82px] items-center gap-2 border-t border-[#EEE8E1] px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_120px_110px]">
@@ -102,11 +102,11 @@ export default function KitCustomizer({ kit }: { kit: GroceryKit }) {
               <span className="text-right text-[10px] font-extrabold tabular-nums text-[#806000] sm:text-xs">{formatRate(estimates[index]?.amount ?? null)}</span>
             </div>
           ))}
-          {allLines.length === 0 && <p className="px-3 py-6 text-center text-xs text-[#81796F]">Abhi koi item nahi hai.</p>}
+          {allLines.length === 0 && <p className="px-3 py-6 text-center text-xs text-[#81796F]">There are no items yet.</p>}
         </div>
 
         <div className="mt-3 rounded-xl border border-[#E8DFD1] bg-[#FAF7EF] p-3">
-          <p className="text-xs font-black text-[#30251F]">Naya samaan add karein</p>
+          <p className="text-xs font-black text-[#30251F]">Add a new item</p>
           <input list={`grocery-options-${kit.id}`} value={newItem} onChange={(event) => setNewItem(event.target.value.slice(0, 70))} placeholder="Item ka naam" aria-label="Add grocery item" className="mt-2 min-h-10 w-full rounded-lg border border-[#D8CBB8] bg-white px-3 text-xs outline-none focus:border-[#168447]" />
           <datalist id={`grocery-options-${kit.id}`}>{catalog.map((name) => <option key={name} value={name} />)}</datalist>
           <div className="mt-2 flex gap-2">
@@ -116,7 +116,7 @@ export default function KitCustomizer({ kit }: { kit: GroceryKit }) {
           {error && <p role="alert" className="mt-2 text-[10px] font-bold text-[#9B3B42]">{error}</p>}
         </div>
 
-        <p className="mt-2 text-[10px] leading-4 text-[#81796F]">Jin items ke rates confirm nahi hue hain, unke saamne “Pending” dikhega. Final rate store confirm karega.</p>
+        <p className="mt-2 text-[10px] leading-4 text-[#81796F]">Items with unconfirmed rates will show “Pending”. The store will confirm the final rates.</p>
         <button type="button" onClick={handleAddToCart} disabled={!isLoaded || !kit.isAvailable} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#168447] px-4 py-3 text-xs font-black text-white shadow-sm transition active:scale-[.99] disabled:opacity-50 sm:text-sm">
           <ShoppingCart size={17} /> {existingCartItem ? "Update My Customized Kit" : "Add Customized Kit to Cart"}
         </button>
