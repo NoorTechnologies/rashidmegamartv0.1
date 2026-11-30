@@ -104,15 +104,15 @@ export default async function HomePage() {
         <div className="mx-auto mb-6 max-w-2xl text-center sm:mb-8">
           <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#806000] sm:text-xs">Grocery Shopping, Made Easier</p>
           <h2 className="mt-2 text-2xl font-black tracking-tight text-[#168447] sm:text-3xl">Why Choose Us?</h2>
-          <p className="mx-auto mt-2 max-w-lg text-xs leading-5 text-[#686868] sm:text-sm">Market ke chakkar aur fixed grocery combos ki tension chhodiye. Apni zaroorat batayein, humse ghar baithe baat karein.</p>
+          <p className="mx-auto mt-2 max-w-lg text-xs leading-5 text-[#686868] sm:text-sm">Skip market trips and fixed grocery combos. Tell us what you need and talk to our team from home.</p>
         </div>
 
         <div data-reveal-group className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           {[
-            { icon: Truck, problem: "Market Jaane Ka Time Nahi?", solution: "Ghar baithe WhatsApp par apni grocery list bhej dijiye.", tint: "bg-[#FAF0C8]", ink: "text-[#806000]" },
-            { icon: Package, problem: "Ready Kit Ke Baare Mein Jankari Chahiye?", solution: "Available grocery kits ke products aur details WhatsApp par poochhein.", tint: "bg-[#F1EBDD]", ink: "text-[#168447]" },
+            { icon: Truck, problem: "No time to visit the market?", solution: "Send your grocery list on WhatsApp from the comfort of your home.", tint: "bg-[#FAF0C8]", ink: "text-[#806000]" },
+            { icon: Package, problem: "Want to know more about our ready-made kits?", solution: "Ask us on WhatsApp about available grocery kits, products and details.", tint: "bg-[#F1EBDD]", ink: "text-[#168447]" },
             { icon: Wallet, problem: "Budget Ka Rakhna Hai Dhyan?", solution: "Apne budget ke hisaab se available ready-made kits dekhein.", tint: "bg-[#EAF3E9]", ink: "text-[#168447]" },
-            { icon: ClipboardList, problem: "Monthly Grocery Manage Karna Mushkil?", solution: "Monthly needs ke liye available kits dekhein aur order details confirm karein.", tint: "bg-[#F1EBDD]", ink: "text-[#202124]" },
+            { icon: ClipboardList, problem: "Finding it difficult to manage monthly groceries?", solution: "Explore kits for your monthly needs and confirm your order details.", tint: "bg-[#F1EBDD]", ink: "text-[#202124]" },
           ].map((item) => {
             const Icon = item.icon;
             return (
