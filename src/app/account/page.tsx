@@ -6,7 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, UserRound, ShoppingBag,
   Package, LogOut, ChevronRight, ShieldCheck, Clock3, MapPin,
-  Headset, Phone, MessageCircle
+  Headset
 } from "lucide-react";
 import {
   signInWithPassword, signUpWithPassword, getValidCustomerSession,
@@ -53,6 +53,8 @@ export default function AccountPage() {
   const [profileError, setProfileError] = useState("");
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [addressesOpen, setAddressesOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [moreTopic, setMoreTopic] = useState<"delivery" | "payment" | "orders" | "store" | null>(null);
   const [addressFormOpen, setAddressFormOpen] = useState(false);
   const [addressSaving, setAddressSaving] = useState(false);
   const [addressError, setAddressError] = useState("");
@@ -416,6 +418,44 @@ export default function AccountPage() {
                   )}
                 </section>
               )}
+              <section aria-labelledby="account-more-title" className="my-4 rounded-[22px] border border-[#E8DFD1] bg-white p-4 shadow-sm sm:p-5">
+                <button type="button" aria-expanded={moreOpen} aria-controls="account-more-content" onClick={() => setMoreOpen(value => !value)} className="flex w-full items-center gap-3 text-left">
+                  <span className="flex size-10 items-center justify-center rounded-2xl bg-[#FFF3E5] text-[#B66A2B]"><ShieldCheck size={19}/></span>
+                  <span className="min-w-0 flex-1">
+                    <strong id="account-more-title" className="block text-sm font-extrabold text-[#202124]">More</strong>
+                    <span className="mt-0.5 block text-[11px] text-[#77736D]">Store information, delivery and payment details.</span>
+                  </span>
+                  <ChevronRight size={18} className={"shrink-0 text-[#817A74] transition-transform "+(moreOpen ? "rotate-90" : "")}/>
+                </button>
+                {moreOpen && (
+                  <div id="account-more-content" className="mt-3 space-y-2">
+                    {([
+                      {id:"delivery",title:"Delivery Information",description:"Delivery coverage and free delivery details",Icon:Truck},
+                      {id:"payment",title:"Payment Methods",description:"Available ways to pay for your order",Icon:CreditCard},
+                      {id:"orders",title:"Order & Confirmation",description:"How order confirmation works",Icon:Clock3},
+                      {id:"store",title:"About Rashid Mega Mart",description:"Our store and customer support details",Icon:Store},
+                    ] as const).map(({id,title,description,Icon}) => (
+                      <button key={id} type="button" aria-expanded={moreTopic===id} onClick={() => setMoreTopic(current => current===id ? null : id)} className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-[#EEE8DE] bg-[#FFFEFB] px-3 py-2 text-left transition hover:border-[#C9DDC9] hover:bg-[#F8FBF6]">
+                        <Icon size={17} className="shrink-0 text-[#168447]"/>
+                        <span className="min-w-0 flex-1">
+                          <strong className="block text-xs font-bold text-[#29231F]">{title}</strong>
+                          <small className="mt-0.5 block text-[10px] text-[#817A74]">{description}</small>
+                        </span>
+                        <ChevronRight size={15} className={"shrink-0 text-[#817A74] transition-transform "+(moreTopic===id ? "rotate-90" : "")}/>
+                      </button>
+                    ))}
+                    {moreTopic && (
+                      <div className="rounded-xl border border-[#DCEBDD] bg-[#F7FBF6] p-3 text-[11px] leading-5 text-[#514A42]">
+                        {moreTopic === "delivery" && <><strong className="block text-xs text-[#245B34]">Delivery across Rewa</strong>Rashid Mega Mart delivers across Rewa. Free delivery is available up to 5 KM. For locations beyond 5 KM, please contact our team to confirm delivery availability and any applicable charges.</>}
+                        {moreTopic === "payment" && <><strong className="block text-xs text-[#245B34]">Pay when your order arrives</strong>Cash on Delivery (COD) and UPI on delivery are available. Please confirm the preferred payment method with the store when your order is approved.</>}
+                        {moreTopic === "orders" && <><strong className="block text-xs text-[#245B34]">Your order is confirmed by our store team</strong>Placing an order sends a request to Rashid Mega Mart. The order becomes confirmed after store approval. You can check order updates in My Orders or contact support with your order ID.</>}
+                        {moreTopic === "store" && <><strong className="block text-xs text-[#245B34]">Rashid Mega Mart</strong>Ghoghar, Rewa, Madhya Pradesh. For product, delivery or order assistance, contact us on WhatsApp at +91 89625 31603 or email rashidmohammad11197@gmail.com.</>}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+
               <section aria-labelledby="account-support-title" className="my-4 rounded-[22px] border border-white/80 bg-[linear-gradient(145deg,rgba(255,255,255,.94),rgba(247,250,245,.78))] p-4 shadow-[0_14px_40px_rgba(45,55,45,.08)] backdrop-blur-xl sm:p-5">
                 <div className="mb-4 flex items-center gap-3">
                   <span className="flex size-10 items-center justify-center rounded-2xl bg-[#EAF3E9] text-[#168447]"><Headset size={19}/></span>
@@ -430,11 +470,15 @@ export default function AccountPage() {
                     <span className="text-[11px] font-extrabold text-[#168447]">WhatsApp</span>
                     <span className="text-[9px] font-medium leading-3 text-[#77736D]">Bas ek message, shopping ghar tak!</span>
                   </a>
-                  <a href="tel:+918962531603" className="flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-2xl border border-[#E8DFD1] bg-white/90 px-2 text-center text-[11px] font-bold text-[#514A42] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
-                    <Phone size={20}/> Call
+                  <a href="tel:+918962531603" aria-label="Call Rashid Mega Mart" className="flex min-h-[94px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#DCE5F5] bg-white/90 px-2 py-2 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
+                    <Image src="/Call-3d.svg" alt="Call" width={32} height={32} className="size-8 object-contain"/>
+                    <span className="text-[11px] font-extrabold text-[#2867C7]">Call Us</span>
+                    <span className="text-[9px] font-medium leading-3 text-[#77736D]">Ek call, aur hum aapki help ke liye ready!</span>
                   </a>
-                  <a href="mailto:rashidmohammad11197@gmail.com?subject=Rashid%20Mega%20Mart%20%E2%80%93%20Customer%20Support%20Request&body=Hello%20Rashid%20Mega%20Mart%20Support%20Team%2C%0D%0A%0D%0AI%20need%20assistance%20with%20my%20order%20or%20account.%0D%0A%0D%0AMy%20Name%3A%20%0D%0ARegistered%20Mobile%20Number%3A%20%0D%0AOrder%20ID%20(if%20applicable)%3A%20%0D%0A%0D%0AMy%20Query%3A%0D%0APlease%20describe%20your%20issue%20here.%0D%0A%0D%0AKindly%20help%20me%20resolve%20this%20issue.%0D%0A%0D%0AThank%20you%2C%0D%0ARashid%20Mega%20Mart%20Customer" className="flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-2xl border border-[#E8DFD1] bg-white/90 px-2 text-center text-[11px] font-bold text-[#514A42] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
-                    <Mail size={20}/> Email
+                  <a href="mailto:rashidmohammad11197@gmail.com?subject=Rashid%20Mega%20Mart%20%E2%80%93%20Customer%20Support%20Request&body=Hello%20Rashid%20Mega%20Mart%20Support%20Team%2C%0D%0A%0D%0AI%20need%20assistance%20with%20my%20order%20or%20account.%0D%0A%0D%0AMy%20Name%3A%20%0D%0ARegistered%20Mobile%20Number%3A%20%0D%0AOrder%20ID%20(if%20applicable)%3A%20%0D%0A%0D%0AMy%20Query%3A%0D%0APlease%20describe%20your%20issue%20here.%0D%0A%0D%0AKindly%20help%20me%20resolve%20this%20issue.%0D%0A%0D%0AThank%20you%2C%0D%0ARashid%20Mega%20Mart%20Customer" aria-label="Email Rashid Mega Mart support" className="flex min-h-[94px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#F3E2D2] bg-white/90 px-2 py-2 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168447]">
+                    <Image src="/Email-3d.svg" alt="Email" width={32} height={32} className="size-8 object-contain"/>
+                    <span className="text-[11px] font-extrabold text-[#C56A28]">Email Us</span>
+                    <span className="text-[9px] font-medium leading-3 text-[#77736D]">Apni baat likhiye, hum zaroor sunenge!</span>
                   </a>
                 </div>
               </section>
