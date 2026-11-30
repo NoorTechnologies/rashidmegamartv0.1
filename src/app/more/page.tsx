@@ -1,13 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight,
   ArrowUpRight,
-  BadgeHelp,
   BookOpen,
   ChevronRight,
   CircleHelp,
-  Clock3,
   FileText,
   MapPin,
   Package,
