@@ -10,7 +10,7 @@ const options = [
   { value: "hi", label: "हिंदी", native: "हिन्दी", detail: "हि", description: "पूरी वेबसाइट हिंदी में" },
 ] as const;
 
-export default function FloatingLanguageSwitcher() {
+export default function FloatingLanguageSwitcher({ placement = "floating" }: { placement?: "floating" | "inline" }) {
   const pathname = usePathname();
   const language = useSiteLanguage();
   const setLanguage = useSetSiteLanguage();
@@ -40,16 +40,16 @@ export default function FloatingLanguageSwitcher() {
     <div
       ref={rootRef}
       data-no-translate
-      className="fixed bottom-[calc(94px+env(safe-area-inset-bottom))] right-3 z-[60] sm:right-5 lg:bottom-6 lg:right-6"
+      className={placement === "inline" ? "relative z-[60] hidden lg:block" : "fixed bottom-[calc(94px+env(safe-area-inset-bottom))] right-3 z-[60] sm:right-5 lg:hidden"}
     >
       {open && (
         <div
           role="menu"
           aria-label={language === "hi" ? "वेबसाइट की भाषा चुनें" : "Choose website language"}
-          className="absolute bottom-[calc(100%+10px)] right-0 z-[70] w-[min(286px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-[#800020]/10 bg-[#FFFEFA]/95 p-2.5 shadow-[0_22px_65px_rgba(45,20,26,.22),inset_0_1px_0_rgba(255,255,255,.95)] backdrop-blur-2xl"
+          className={"absolute right-0 z-[70] w-[min(286px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-[#F7C928]/35 bg-[#FFFEFA]/95 p-2.5 shadow-[0_22px_65px_rgba(45,20,26,.22),inset_0_1px_0_rgba(255,255,255,.95)] backdrop-blur-2xl " + (placement === "inline" ? "top-[calc(100%+10px)]" : "bottom-[calc(100%+10px)]")}
         >
           <div className="flex items-center gap-3 px-2.5 pb-3 pt-2">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#315F35]/[.08] text-[#315F35]">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#F7C928]/30 text-[#800020]">
               <Languages size={18} />
             </span>
             <span>
@@ -71,9 +71,9 @@ export default function FloatingLanguageSwitcher() {
                     setLanguage(option.value);
                     setOpen(false);
                   }}
-                  className={"group flex min-h-[56px] w-full items-center gap-3 rounded-[15px] border px-2.5 py-2 text-left transition " + (selected ? "border-[#315F35]/15 bg-[#315F35]/[.06]" : "border-transparent hover:bg-[#F7F3EF]")}
+                  className={"group flex min-h-[56px] w-full items-center gap-3 rounded-[15px] border px-2.5 py-2 text-left transition " + (selected ? "border-[#F7C928]/55 bg-[#F7C928]/15" : "border-transparent hover:bg-[#F7F3EF]")}
                 >
-                  <span className={"flex size-10 shrink-0 items-center justify-center rounded-xl text-[11px] font-black " + (selected ? "bg-[#315F35] text-white" : "bg-[#F0ECE7] text-[#675B55]")}>
+                  <span className={"flex size-10 shrink-0 items-center justify-center rounded-xl text-[11px] font-black " + (selected ? "bg-[#800020] text-white" : "bg-[#F0ECE7] text-[#675B55]")}>
                     {option.detail}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -83,7 +83,7 @@ export default function FloatingLanguageSwitcher() {
                     </span>
                     <span className="mt-0.5 block text-[10px] text-[#81796F]">{option.description}</span>
                   </span>
-                  <span className={"flex size-5 items-center justify-center rounded-full border " + (selected ? "border-[#315F35] bg-[#315F35] text-white" : "border-[#D8D0C8] text-transparent")}>
+                  <span className={"flex size-5 items-center justify-center rounded-full border " + (selected ? "border-[#800020] bg-[#800020] text-white" : "border-[#D8D0C8] text-transparent")}>
                     <Check size={11} strokeWidth={3} />
                   </span>
                 </button>
@@ -100,7 +100,7 @@ export default function FloatingLanguageSwitcher() {
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
-        className="group flex min-h-12 min-w-[58px] items-center justify-center gap-2 rounded-full border border-white/90 bg-[linear-gradient(155deg,rgba(255,255,255,.97),rgba(247,250,244,.9))] px-3 text-[#315F35] shadow-[0_8px_28px_rgba(35,65,38,.17),inset_0_1px_0_white] backdrop-blur-2xl transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(35,65,38,.2)] active:scale-95"
+        className="group flex min-h-12 min-w-[58px] items-center justify-center gap-2 rounded-full border border-[#800020]/15 bg-[linear-gradient(135deg,#FFFEFA,#F7F0DF)] px-3 text-[#800020] shadow-[0_8px_28px_rgba(67,29,25,.14),inset_0_1px_0_white] backdrop-blur-2xl transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(67,29,25,.18)] active:scale-95"
       >
         <Languages size={18} strokeWidth={2.2} />
         <span className="text-[10px] font-black tracking-wide">{current.detail}</span>
