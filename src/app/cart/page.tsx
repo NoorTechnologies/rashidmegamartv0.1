@@ -36,8 +36,7 @@ export default function CartPage() {
   const [paymentPreference, setPaymentPreference] = useState<"cod" | "upi" | "confirm">("cod");
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const authStatus = "signed-in";
-  const [catalogKits, setCatalogKits] = useState<GroceryKit[]>([]);
+    const [catalogKits, setCatalogKits] = useState<GroceryKit[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [catalogError, setCatalogError] = useState("");
 
@@ -85,7 +84,7 @@ export default function CartPage() {
 
   const completeVerifiedOrder = async () => {
     const cleanName = customerName.trim();
-    const cleanPhone = phone.replace(/\\D/g, "");
+    const cleanPhone = phone.replace(/\D/g, "");
     const cleanAddress = address.trim();
     const cleanInstructions = specialInstructions.trim();
 
@@ -302,26 +301,7 @@ export default function CartPage() {
               </div>
             </section>
 
-            {authStatus === "checking" ? (
-              <section className="animate-pulse rounded-2xl border border-[#E8DFD1] bg-white p-5 shadow-sm">
-                <div className="h-5 w-44 rounded bg-[#E8DFD1]" />
-                <div className="mt-3 h-4 w-full rounded bg-[#F1EBDD]" />
-                <div className="mt-5 h-12 rounded-xl bg-[#F1EBDD]" />
-              </section>
-            ) : false ? (
-              <section className="rounded-2xl border border-[#BBDCC5] bg-white p-4 shadow-sm sm:p-5">
-                <div className="flex size-12 items-center justify-center rounded-2xl bg-[#EAF3E9] text-[#168447]">
-                  <ShieldCheck size={24} />
-                </div>
-                <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#168447]">One quick step</p>
-                <h2 className="mt-1 text-lg font-black text-[#202124]">Continue to WhatsApp</h2>
-                <p className="mt-2 text-xs leading-5 text-[#686868]">Your cart items will be saved. Sign in with your email and password or create a new account. You will return to this cart after signing in.</p>
-                <Link href="/account?next=%2Fcart" className="mt-5 flex min-h-12 w-full items-center justify-center rounded-xl bg-[#168447] px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#106B38]">
-                  Sign in / Create account
-                </Link>
-                <p className="mt-3 text-center text-[10px] text-[#81796F]">Email + password only · No OTP / SMS</p>
-              </section>
-            ) :             <form id="cart-checkout" onSubmit={handleWhatsAppEnquiry} className="space-y-3 rounded-2xl border border-[#E8DFD1] bg-white p-4 shadow-sm sm:p-5">
+            <form id="cart-checkout" onSubmit={handleWhatsAppEnquiry} className="space-y-3 rounded-2xl border border-[#E8DFD1] bg-white p-4 shadow-sm sm:p-5">
               <div>
                 <h2 className="text-lg font-black text-[#202124]">Place Order via WhatsApp</h2>
                 <p className="mt-1 text-xs text-[#686868]">Enter your delivery details to send your enquiry to the store.</p>
@@ -357,22 +337,15 @@ export default function CartPage() {
                 <Image src="/Whatsapp-3d.svg" alt="" width={22} height={22} unoptimized /> {isSubmitting ? "Please wait..." : "Continue to WhatsApp"}
               </button>
               <p className="flex items-center justify-center gap-1.5 text-center text-[10px] leading-4 text-[#777064]"><ShieldCheck size={13} /> Details will be shared with the store.</p>
-            </form>}
+            </form>
           </aside>
         </div>
 
         <div className="fixed inset-x-0 bottom-[calc(70px+env(safe-area-inset-bottom))] z-40 border-t border-[#E8DFD1] bg-white/98 px-3 py-2 shadow-[0_-8px_24px_rgba(40,30,20,0.08)] backdrop-blur-lg lg:hidden">
-          {false ? (
-            <Link href="/account?next=%2Fcart" className="flex min-h-12 w-full items-center justify-between rounded-xl bg-[#168447] px-4 text-sm font-extrabold text-white shadow-sm">
-              <span>Sign in to place order</span>
-              <span className="tabular-nums">Base {formatPrice(subtotal)}</span>
-            </Link>
-          ) : (
-            <button type="button" disabled={!catalogLoaded || !!catalogError || isSubmitting} onClick={() => document.querySelector<HTMLFormElement>("#cart-checkout")?.requestSubmit()} className="flex min-h-12 w-full items-center justify-between rounded-xl bg-[#168447] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[.99] disabled:opacity-60">
-              <span className="flex items-center gap-2"><Image src="/Whatsapp-3d.svg" alt="" width={20} height={20} unoptimized /> Continue to WhatsApp</span>
-              <span className="tabular-nums">Base {formatPrice(subtotal)}</span>
-            </button>
-          )}
+          <button type="button" disabled={!catalogLoaded || !!catalogError || isSubmitting} onClick={() => document.querySelector<HTMLFormElement>("#cart-checkout")?.requestSubmit()} className="flex min-h-12 w-full items-center justify-between rounded-xl bg-[#168447] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[.99] disabled:opacity-60">
+            <span className="flex items-center gap-2"><Image src="/Whatsapp-3d.svg" alt="" width={20} height={20} unoptimized /> Continue to WhatsApp</span>
+            <span className="tabular-nums">Base {formatPrice(subtotal)}</span>
+          </button>
         </div>
       </div>
     </main>
