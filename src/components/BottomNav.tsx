@@ -60,10 +60,7 @@ export default function BottomNav() {
             <span className={"flex size-8 items-center justify-center rounded-full transition-colors " + (isActive("/cart") ? "bg-[#800020]/[0.09] shadow-inner" : "")}><ShoppingCart size={19} strokeWidth={2.05}/></span><span className={"text-[10px] leading-none " + (isActive("/cart") ? "font-extrabold" : "font-semibold")}>Cart</span>
             {totalItems > 0 && <span className="absolute -right-2 -top-2 flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-[#FFFEFA] bg-[#E4BD59] px-1 text-[9px] font-black text-[#493B1C] shadow-sm">{totalItems > 99 ? "99+" : totalItems}</span>}
           </Link>
-          <Link href="/account" aria-current={isActive("/account") ? "page" : undefined} className={"mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition-all active:scale-90 " + (isActive("/account") ? "text-[#800020]" : "text-[#800020]/65")}>
-            <span className={"flex size-8 items-center justify-center rounded-full " + (isActive("/account") ? "bg-[#800020]/[0.08] shadow-inner" : "")}><UserRound size={19} strokeWidth={2.05}/></span>
-            <span className={"text-[10px] leading-none " + (isActive("/account") ? "font-extrabold" : "font-semibold")}>Account</span>
-          </Link>
+          
           <Link href="/more" aria-current={isActive("/more") ? "page" : undefined} className={"mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition-all active:scale-90 " + (isActive("/more") ? "text-[#800020]" : "text-[#800020]/65")}>
             <span className={"flex size-8 items-center justify-center rounded-full " + (isActive("/more") ? "bg-[#800020]/[0.08] shadow-inner" : "")}><Menu size={19} strokeWidth={2.05}/></span>
             <span className={"text-[10px] leading-none " + (isActive("/more") ? "font-extrabold" : "font-semibold")}>More</span>
