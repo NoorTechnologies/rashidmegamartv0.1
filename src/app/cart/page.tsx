@@ -7,6 +7,7 @@ import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, Truck, ShieldCheck, Chevro
 
 import { useCart } from "@/context/CartContext";
 import type { GroceryKit } from "@/data/kits";
+import { getGroceryLinePrice } from "@/data/grocery-rates";
 import { createCustomerOrder, getValidCustomerSession, type CustomerSession } from "@/lib/customer-orders";
 
 const WHATSAPP_NUMBER = "918962531603";
@@ -70,18 +71,34 @@ export default function CartPage() {
     return () => { active = false; };
   }, []);
 
-  // Always use the current catalogue price, not a stale price stored in localStorage.
-  // This value updates immediately whenever cart quantity or contents change.
+  // Use live catalogue item rates for customized kits; never invent a missing rate.
+  // For a customized kit, each admin rate is scaled from its listed included quantity.
   const pricedItems = useMemo(
     () =>
       items.map((item) => {
         const kit = catalogKits.find((entry) => entry.id === item.id);
-        const unitPrice = kit?.price ?? 0;
+        const customized = Boolean(item.isCustomized);
+        const selectedLines = [...(item.kitContents ?? []), ...(item.requestedItems ?? [])];
+        const itemAmounts = customized
+          ? selectedLines.map((line) => {
+              const included = kit?.itemDetails?.find(
+                (detail) => detail.name.trim().toLocaleLowerCase() === line.name.trim().toLocaleLowerCase()
+              );
+              return included
+                ? getGroceryLinePrice(line.quantity, included.quantity, included.unitPrice)
+                : null;
+            })
+          : [];
+        const pendingRates = itemAmounts.filter((amount) => amount === null).length;
+        const unitPrice = customized
+          ? itemAmounts.reduce<number>((sum, amount) => sum + (amount ?? 0), 0)
+          : kit?.price ?? 0;
         return {
           ...item,
           name: kit?.name ?? item.name,
           unitPrice,
           lineTotal: unitPrice * item.quantity,
+          pendingRates,
           available: catalogLoaded && Boolean(kit?.isAvailable),
         };
       }),
@@ -122,8 +139,9 @@ export default function CartPage() {
         ];
         return [
           (index + 1) + ". " + (item.kitGroupName ? item.kitGroupName + " — " : "") + item.name,
-          "   " + item.quantity + " × base kit price " + formatPrice(item.unitPrice) + " = " + formatPrice(item.lineTotal),
-          contents.length ? "   Kit changes / extra items: " + contents.join(", ") : "",
+          "   " + item.quantity + " × " + (item.isCustomized ? "confirmed item-rate total " : "kit price ") + formatPrice(item.unitPrice) + " = " + formatPrice(item.lineTotal),
+          contents.length ? "   Kit items / changes: " + contents.join(", ") : "",
+          item.pendingRates ? "   Rates pending store confirmation: " + item.pendingRates + " item(s)" : "",
         ].filter(Boolean).join("\n");
       }).join("\n\n");
 
@@ -144,9 +162,9 @@ export default function CartPage() {
         "*Your Items*",
         enquiryDetails,
         "",
-        "*Kit base subtotal: " + formatPrice(subtotal) + "*",
+        "*Confirmed item/kit subtotal: " + formatPrice(subtotal) + "*",
         "Delivery: Confirm on WhatsApp",
-        hasExtras ? "Extra item prices: Owner will confirm separately." : "",
+        hasExtras ? "Items with missing rates: Owner will confirm separately." : "",
         cleanInstructions ? "Note: " + cleanInstructions : "",
         "",
         "Please confirm availability, actual weights where applicable, delivery charges and final amount.",
@@ -281,7 +299,7 @@ export default function CartPage() {
                     <div className="min-w-0">
                       {item.kitGroupName ? <p className="mb-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#168447]">{item.kitGroupName}</p> : null}
                       <h3 className="break-words text-sm font-extrabold text-[#202124] sm:text-base">{item.name}</h3>
-                      <p className="mt-1 text-xs text-[#686868]">Base kit price · {formatPrice(item.unitPrice)}</p>
+                      <p className="mt-1 text-xs text-[#686868]">{item.isCustomized ? "Confirmed item total" : "Kit price"} · {formatPrice(item.unitPrice)}</p>
                     </div>
                     <button type="button" aria-label={"Remove " + item.name} onClick={() => removeFromCart(item.id)} className="flex size-10 shrink-0 items-center justify-center rounded-xl text-[#9B8F80] hover:bg-red-50 hover:text-red-600">
                       <Trash2 size={16} />
@@ -334,10 +352,10 @@ export default function CartPage() {
               </div>
               <div className="mt-4 border-t border-dashed border-[#D8CBB8] pt-4">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-sm font-bold text-[#5E574E]">Kit base subtotal</span>
+                  <span className="text-sm font-bold text-[#5E574E]">Confirmed subtotal</span>
                   <span aria-live="polite" className="text-2xl font-black tabular-nums text-[#168447]">{formatPrice(subtotal)}</span>
                 </div>
-                <p className="mt-2 text-[11px] leading-5 text-[#686868]">The base subtotal updates when you change quantities. The store will confirm extra-item rates, the final payable amount and delivery charges on WhatsApp.</p>
+                <p className="mt-2 text-[11px] leading-5 text-[#686868]">Subtotal uses confirmed item rates and updates with quantity changes. Items without a saved rate are excluded until the store confirms them. Final payable amount and delivery charges are confirmed on WhatsApp.</p>
               </div>
             </section>
 
@@ -404,7 +422,7 @@ export default function CartPage() {
           {authStatus === "signed-out" ? (
             <Link href="/account?next=%2Fcart" className="flex min-h-12 w-full items-center justify-between rounded-xl bg-[#168447] px-4 text-sm font-extrabold text-white shadow-sm">
               <span>Sign in to place order</span>
-              <span className="tabular-nums">Base {formatPrice(subtotal)}</span>
+              <span className="tabular-nums">{formatPrice(subtotal)}</span>
             </Link>
           ) : (
             <button type="button" disabled={authStatus !== "signed-in" || !catalogLoaded || !!catalogError || isSubmitting} onClick={() => document.querySelector<HTMLFormElement>("#cart-checkout")?.requestSubmit()} className="flex min-h-12 w-full items-center justify-between rounded-xl bg-[#168447] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[.99] disabled:opacity-60">
