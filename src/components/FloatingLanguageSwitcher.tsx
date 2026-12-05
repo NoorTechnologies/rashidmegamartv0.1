@@ -49,7 +49,7 @@ export default function FloatingLanguageSwitcher({ placement = "floating" }: { p
           className={"absolute right-0 z-[70] w-[min(286px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-[#F7C928]/35 bg-[#FFFEFA]/95 p-2.5 shadow-[0_22px_65px_rgba(45,20,26,.22),inset_0_1px_0_rgba(255,255,255,.95)] backdrop-blur-2xl " + (placement === "inline" ? "top-[calc(100%+10px)]" : "bottom-[calc(100%+10px)]")}
         >
           <div className="flex items-center gap-3 px-2.5 pb-3 pt-2">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#F7C928]/25 text-[#800020]">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#F7C928]/30 text-[#800020]">
               <Languages size={18} />
             </span>
             <span>
@@ -100,7 +100,7 @@ export default function FloatingLanguageSwitcher({ placement = "floating" }: { p
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
-        className="group flex min-h-12 min-w-[58px] items-center justify-center gap-2 rounded-full border border-[#F7C928]/60 bg-[#800020] px-3 text-[#F7C928] shadow-[0_8px_28px_rgba(65,0,20,.22),inset_0_1px_0_rgba(255,255,255,.15)] backdrop-blur-2xl transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(65,0,20,.26)] active:scale-95"
+        className="group flex min-h-12 min-w-[58px] items-center justify-center gap-2 rounded-full border border-[#800020]/15 bg-[linear-gradient(135deg,#FFFEFA,#F7F0DF)] px-3 text-[#800020] shadow-[0_8px_28px_rgba(67,29,25,.14),inset_0_1px_0_white] backdrop-blur-2xl transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(67,29,25,.18)] active:scale-95"
       >
         <Languages size={18} strokeWidth={2.2} />
         <span className="text-[10px] font-black tracking-wide">{current.detail}</span>
