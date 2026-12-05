@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Truck, Package, Wallet, ClipboardList } from "lucide-react";
 import Footer from "@/components/Footer";
+import LaunchCountdown from "@/components/LaunchCountdown";
 import SponsoredBanner from "@/components/SponsoredBanner";
 import KitCard from "@/components/KitCard";
 import { getStoreKits } from "@/lib/catalog";
@@ -19,6 +20,7 @@ export default async function HomePage() {
 
   return (
     <main className="min-h-screen w-full overflow-x-clip bg-[#FAF7EF]">
+      <LaunchCountdown />
       <section data-reveal-group className="relative overflow-hidden bg-gradient-to-b from-[#F1EBDD] via-white to-[#FAF7EF] px-3 pb-7 pt-4 text-[#202124] sm:px-5 sm:pb-12 sm:pt-10">
         <div className="pointer-events-none absolute -left-24 top-10 h-64 w-64 rounded-full bg-[#F7C928]/15 blur-[90px]" />
         <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-[#168447]/[0.07] blur-[90px]" />
