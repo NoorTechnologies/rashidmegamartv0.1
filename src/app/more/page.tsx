@@ -8,7 +8,6 @@ import {
   FileText,
   Heart,
   MapPin,
-  Package,
   RotateCcw,
   ShieldCheck,
   ShoppingBag,
