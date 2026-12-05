@@ -8,30 +8,14 @@ import {
   FileText,
   Heart,
   MapPin,
-  Package,
   RotateCcw,
   ShieldCheck,
   ShoppingBag,
   ShoppingCart,
   Truck,
-  UserRound,
 } from "lucide-react";
 
 const quickActions = [
-  {
-    title: "My Orders",
-    description: "Track and manage orders",
-    href: "/orders",
-    icon: Package,
-    tone: "maroon",
-  },
-  {
-    title: "My Account",
-    description: "Your profile and details",
-    href: "/account",
-    icon: UserRound,
-    tone: "blue",
-  },
   {
     title: "Browse Kits",
     description: "Everyday grocery essentials",
