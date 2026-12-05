@@ -6,12 +6,6 @@ import { usePathname } from "next/navigation";
 import { House, Package, ShoppingCart, Menu } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 
-const navItems = [
-  { label: "Home", href: "/", icon: House },
-  { label: "Kits", href: "/kits", icon: Package },
-  { label: "More", href: "/more", icon: Menu },
-];
-
 export default function BottomNav() {
   const pathname = usePathname();
   const { totalItems } = useCart();
