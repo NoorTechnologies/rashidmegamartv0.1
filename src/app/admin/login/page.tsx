@@ -73,7 +73,7 @@ export default function AdminLogin() {
             {error ? <p className="admin-login-error" role="alert">{error}</p> : null}
             <button type="submit" className="admin-login-submit" disabled={busy}>{busy ? "Verifying secure access…" : "Unlock admin dashboard"} <span>→</span></button>
             <p className="admin-login-footnote">Your password is verified by Supabase. This website never stores or logs your password.</p>
-            <Link href="/account" className="admin-login-back"><ArrowLeft size={14}/> Back to customer login</Link>
+            <Link href="/" className="admin-login-back"><ArrowLeft size={14}/> Back to storefront</Link>
             <Link href="/" className="admin-login-store-link">Return to storefront</Link>
           </form>
         </div>
