@@ -97,8 +97,8 @@ export default function CartPage() {
         (index + 1) + ". " + (item.kitGroupName ? item.kitGroupName + " — " : "") + item.name,
         "   " + item.quantity + " × base kit price " + formatPrice(item.unitPrice) + " = " + formatPrice(item.lineTotal),
         contents.length ? "   Kit changes / extra items: " + contents.join(", ") : "",
-      ].filter(Boolean).join("\\n");
-    }).join("\\n\\n");
+      ].filter(Boolean).join("\n");
+    }).join("\n\n");
 
     const hasExtras = items.some((item) => (item.requestedItems?.length ?? 0) > 0);
     const message = [
@@ -121,7 +121,7 @@ export default function CartPage() {
       cleanInstructions ? "Note: " + cleanInstructions : "",
       "",
       "Please confirm availability, actual weights where applicable, delivery charges and final amount.",
-    ].filter(Boolean).join("\\n");
+    ].filter(Boolean).join("\n");
 
     if (message.length > 3500) {
       setFormError("Enquiry details are too long. Please reduce the extra items.");
