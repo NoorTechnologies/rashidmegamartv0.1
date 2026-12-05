@@ -7,7 +7,7 @@ import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, Truck, ShieldCheck, Chevro
 
 import { useCart } from "@/context/CartContext";
 import type { GroceryKit } from "@/data/kits";
-import { createCustomerOrder, getValidCustomerSession, type CustomerSession } from "@/lib/customer-orders";
+
 
 const WHATSAPP_NUMBER = "918962531603";
 
@@ -36,20 +36,10 @@ export default function CartPage() {
   const [paymentPreference, setPaymentPreference] = useState<"cod" | "upi" | "confirm">("cod");
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [authStatus, setAuthStatus] = useState<"checking" | "signed-in" | "signed-out">("checking");
+  const authStatus = "signed-in";
   const [catalogKits, setCatalogKits] = useState<GroceryKit[]>([]);
   const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [catalogError, setCatalogError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    getValidCustomerSession().then((session) => {
-      if (active) setAuthStatus(session ? "signed-in" : "signed-out");
-    }).catch(() => {
-      if (active) setAuthStatus("signed-out");
-    });
-    return () => { active = false; };
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -93,76 +83,52 @@ export default function CartPage() {
     [pricedItems]
   );
 
-  const completeVerifiedOrder = async (session: CustomerSession, nameOverride?: string) => {
-    const cleanName = (nameOverride ?? customerName).trim();
-    const cleanPhone = phone.replace(/\D/g, "");
+  const completeVerifiedOrder = async () => {
+    const cleanName = customerName.trim();
+    const cleanPhone = phone.replace(/\\D/g, "");
     const cleanAddress = address.trim();
     const cleanInstructions = specialInstructions.trim();
-    try {
-      setIsSubmitting(true);
-      const saved = await createCustomerOrder({
-        user_id: session.user.id,
-        customer_name: cleanName,
-        phone: cleanPhone,
-        delivery_address: { address: cleanAddress },
-        items: pricedItems.map((item) => ({
-          name: item.kitGroupName ? item.kitGroupName + " — " + item.name : item.name,
-          quantity: item.quantity,
-          unit_price: item.unitPrice,
-          line_total: item.lineTotal,
-        })),
-        subtotal,
-        payment_preference: paymentPreference,
-      });
 
-      const enquiryDetails = pricedItems.map((item, index) => {
-        const contents = [
-          ...(item.kitContents ?? []).map((line) => line.name + " (" + line.quantity + ")"),
-          ...(item.requestedItems ?? []).map((line) => line.name + " (" + line.quantity + ")"),
-        ];
-        return [
-          (index + 1) + ". " + (item.kitGroupName ? item.kitGroupName + " — " : "") + item.name,
-          "   " + item.quantity + " × base kit price " + formatPrice(item.unitPrice) + " = " + formatPrice(item.lineTotal),
-          contents.length ? "   Kit changes / extra items: " + contents.join(", ") : "",
-        ].filter(Boolean).join("\n");
-      }).join("\n\n");
+    const enquiryDetails = pricedItems.map((item, index) => {
+      const contents = [
+        ...(item.kitContents ?? []).map((line) => line.name + " (" + line.quantity + ")"),
+        ...(item.requestedItems ?? []).map((line) => line.name + " (" + line.quantity + ")"),
+      ];
+      return [
+        (index + 1) + ". " + (item.kitGroupName ? item.kitGroupName + " — " : "") + item.name,
+        "   " + item.quantity + " × base kit price " + formatPrice(item.unitPrice) + " = " + formatPrice(item.lineTotal),
+        contents.length ? "   Kit changes / extra items: " + contents.join(", ") : "",
+      ].filter(Boolean).join("\\n");
+    }).join("\\n\\n");
 
-      const hasExtras = items.some((item) => (item.requestedItems?.length ?? 0) > 0);
-      const message = [
-        "🛒 *Rashid Mega Mart — Shopping Enquiry*",
-        "",
-        "This is an enquiry only. The order will be confirmed only after store approval. Final availability, weight (where applicable), delivery charges and payable amount will be confirmed by the store.",
-        "",
-        "*Order reference: " + saved.id.slice(0, 8).toUpperCase() + "*",
-        "",
-        "*Customer*",
-        "Name: " + cleanName,
-        "Mobile: " + cleanPhone,
-        "Address: " + (cleanAddress || "Will confirm on WhatsApp"),
-        "Payment preference: " + (paymentPreference === "cod" ? "Cash on Delivery" : paymentPreference === "upi" ? "UPI on Delivery" : "Please discuss with the store"),
-        "",
-        "*Your Items*",
-        enquiryDetails,
-        "",
-        "*Kit base subtotal: " + formatPrice(subtotal) + "*",
-        "Delivery: Confirm on WhatsApp",
-        hasExtras ? "Extra item prices: Owner will confirm separately." : "",
-        cleanInstructions ? "Note: " + cleanInstructions : "",
-        "",
-        "Please confirm availability, actual weights where applicable, delivery charges and final amount.",
-      ].filter(Boolean).join("\n");
+    const hasExtras = items.some((item) => (item.requestedItems?.length ?? 0) > 0);
+    const message = [
+      "🛒 *Rashid Mega Mart — Shopping Enquiry*",
+      "",
+      "This is an enquiry only. The order will be confirmed only after store approval. Final availability, weight (where applicable), delivery charges and payable amount will be confirmed by the store.",
+      "",
+      "*Customer*",
+      "Name: " + cleanName,
+      "Mobile: " + cleanPhone,
+      "Address: " + (cleanAddress || "Will confirm on WhatsApp"),
+      "Payment preference: " + (paymentPreference === "cod" ? "Cash on Delivery" : paymentPreference === "upi" ? "UPI on Delivery" : "Please discuss with the store"),
+      "",
+      "*Your Items*",
+      enquiryDetails,
+      "",
+      "*Kit base subtotal: " + formatPrice(subtotal) + "*",
+      "Delivery: Confirm on WhatsApp",
+      hasExtras ? "Extra item prices: Owner will confirm separately." : "",
+      cleanInstructions ? "Note: " + cleanInstructions : "",
+      "",
+      "Please confirm availability, actual weights where applicable, delivery charges and final amount.",
+    ].filter(Boolean).join("\\n");
 
-      if (message.length > 3500) {
-        setFormError("Enquiry details are too long. Please reduce the extra items.");
-        return;
-      }
-
-      window.location.assign("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message));
-    } catch (reason) {
-      setFormError(reason instanceof Error ? reason.message : "Your order could not be saved. Please try again.");
-    } finally {
-      setIsSubmitting(false);
+    if (message.length > 3500) {
+      setFormError("Enquiry details are too long. Please reduce the extra items.");
+      return;
     }
+    window.location.assign("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message));
   };
 
   const validateCheckout = (nameOverride?: string) => {
@@ -194,18 +160,13 @@ export default function CartPage() {
   const handleWhatsAppEnquiry = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError("");
-
-    const session = await getValidCustomerSession().catch(() => null);
-    if (!session) {
-      window.location.assign("/account?next=/cart");
-      return;
+    if (!validateCheckout()) return;
+    setIsSubmitting(true);
+    try {
+      await completeVerifiedOrder();
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const savedName = String(session.user.user_metadata?.full_name ?? "").trim();
-    const checkoutName = customerName.trim() || savedName;
-    if (savedName && !customerName.trim()) setCustomerName(savedName);
-    if (!validateCheckout(checkoutName)) return;
-    await completeVerifiedOrder(session, checkoutName);
   };
 
   if (!isLoaded) {
@@ -347,13 +308,13 @@ export default function CartPage() {
                 <div className="mt-3 h-4 w-full rounded bg-[#F1EBDD]" />
                 <div className="mt-5 h-12 rounded-xl bg-[#F1EBDD]" />
               </section>
-            ) : authStatus === "signed-out" ? (
+            ) : false ? (
               <section className="rounded-2xl border border-[#BBDCC5] bg-white p-4 shadow-sm sm:p-5">
                 <div className="flex size-12 items-center justify-center rounded-2xl bg-[#EAF3E9] text-[#168447]">
                   <ShieldCheck size={24} />
                 </div>
                 <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#168447]">One quick step</p>
-                <h2 className="mt-1 text-lg font-black text-[#202124]">Sign in to place your order</h2>
+                <h2 className="mt-1 text-lg font-black text-[#202124]">Continue to WhatsApp</h2>
                 <p className="mt-2 text-xs leading-5 text-[#686868]">Your cart items will be saved. Sign in with your email and password or create a new account. You will return to this cart after signing in.</p>
                 <Link href="/account?next=%2Fcart" className="mt-5 flex min-h-12 w-full items-center justify-center rounded-xl bg-[#168447] px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#106B38]">
                   Sign in / Create account
@@ -363,8 +324,8 @@ export default function CartPage() {
             ) :             <form id="cart-checkout" onSubmit={handleWhatsAppEnquiry} className="space-y-3 rounded-2xl border border-[#E8DFD1] bg-white p-4 shadow-sm sm:p-5">
               <div>
                 <h2 className="text-lg font-black text-[#202124]">Place Order via WhatsApp</h2>
-                <p className="mt-1 text-xs text-[#686868]">Enter your delivery details. Sign in with your email account to place your order.</p>
-                <p className="mt-1 text-[10px] text-[#81796F]">Signing in keeps your order history secure. No OTP required.</p>
+                <p className="mt-1 text-xs text-[#686868]">Enter your delivery details to send your enquiry to the store.</p>
+                
               </div>
               <label className="block text-xs font-bold text-[#202124]">
                 Your name *
@@ -401,13 +362,13 @@ export default function CartPage() {
         </div>
 
         <div className="fixed inset-x-0 bottom-[calc(70px+env(safe-area-inset-bottom))] z-40 border-t border-[#E8DFD1] bg-white/98 px-3 py-2 shadow-[0_-8px_24px_rgba(40,30,20,0.08)] backdrop-blur-lg lg:hidden">
-          {authStatus === "signed-out" ? (
+          {false ? (
             <Link href="/account?next=%2Fcart" className="flex min-h-12 w-full items-center justify-between rounded-xl bg-[#168447] px-4 text-sm font-extrabold text-white shadow-sm">
               <span>Sign in to place order</span>
               <span className="tabular-nums">Base {formatPrice(subtotal)}</span>
             </Link>
           ) : (
-            <button type="button" disabled={authStatus !== "signed-in" || !catalogLoaded || !!catalogError || isSubmitting} onClick={() => document.querySelector<HTMLFormElement>("#cart-checkout")?.requestSubmit()} className="flex min-h-12 w-full items-center justify-between rounded-xl bg-[#168447] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[.99] disabled:opacity-60">
+            <button type="button" disabled={!catalogLoaded || !!catalogError || isSubmitting} onClick={() => document.querySelector<HTMLFormElement>("#cart-checkout")?.requestSubmit()} className="flex min-h-12 w-full items-center justify-between rounded-xl bg-[#168447] px-4 text-sm font-extrabold text-white shadow-sm active:scale-[.99] disabled:opacity-60">
               <span className="flex items-center gap-2"><Image src="/Whatsapp-3d.svg" alt="" width={20} height={20} unoptimized /> Continue to WhatsApp</span>
               <span className="tabular-nums">Base {formatPrice(subtotal)}</span>
             </button>
