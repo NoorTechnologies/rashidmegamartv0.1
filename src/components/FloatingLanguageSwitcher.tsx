@@ -100,7 +100,7 @@ export default function FloatingLanguageSwitcher({ placement = "floating" }: { p
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
-        className="group flex min-h-12 min-w-[58px] items-center justify-center gap-2 rounded-full border border-[#F7C928]/60 bg-[#800020] px-3 text-[#F7C928] shadow-[0_8px_28px_rgba(65,0,20,.22),inset_0_1px_0_rgba(255,255,255,.15)] backdrop-blur-2xl transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(35,65,38,.2)] active:scale-95"
+        className="group flex min-h-12 min-w-[58px] items-center justify-center gap-2 rounded-full border border-[#F7C928]/60 bg-[#800020] px-3 text-[#F7C928] shadow-[0_8px_28px_rgba(65,0,20,.22),inset_0_1px_0_rgba(255,255,255,.15)] backdrop-blur-2xl transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(65,0,20,.26)] active:scale-95"
       >
         <Languages size={18} strokeWidth={2.2} />
         <span className="text-[10px] font-black tracking-wide">{current.detail}</span>
