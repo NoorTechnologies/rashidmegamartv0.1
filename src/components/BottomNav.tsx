@@ -7,13 +7,6 @@ import { House, Package, ShoppingCart, UserRound, Menu } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import FloatingLanguageSwitcher from "@/components/FloatingLanguageSwitcher";
 
-const navItems = [
-  { label: "Home", href: "/", icon: House },
-  { label: "Kits", href: "/kits", icon: Package },
-  { label: "Account", href: "/account", icon: UserRound },
-  { label: "More", href: "/more", icon: Menu },
-];
-
 export default function BottomNav() {
   const pathname = usePathname();
   const { totalItems } = useCart();
