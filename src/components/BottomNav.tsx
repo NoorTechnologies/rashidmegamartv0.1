@@ -3,13 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, Package, ShoppingCart, UserRound, Menu } from "lucide-react";
+import { House, Package, ShoppingCart, Menu } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 
 const navItems = [
   { label: "Home", href: "/", icon: House },
   { label: "Kits", href: "/kits", icon: Package },
-  { label: "Account", href: "/account", icon: UserRound },
   { label: "More", href: "/more", icon: Menu },
 ];
 
@@ -39,9 +38,6 @@ export default function BottomNav() {
               <ShoppingCart size={16} strokeWidth={2.2} className="text-current"/>Cart
               {totalItems > 0 && <span className="flex min-w-5 items-center justify-center rounded-full bg-[#F2D27B] px-1.5 py-0.5 text-[10px] font-black text-[#443719]">{totalItems > 99 ? "99+" : totalItems}</span>}
             </Link>
-            <Link href="/account" aria-current={isActive("/account") ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[12px] font-bold transition-all " + (isActive("/account") ? "bg-white/90 text-[#800020] shadow-sm" : "text-[#800020]/75 hover:bg-white/65")}>
-              <UserRound size={15} strokeWidth={2.2}/>Account
-            </Link>
             <Link href="/more" aria-current={isActive("/more") ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[12px] font-bold transition-all " + (isActive("/more") ? "bg-white/90 text-[#800020] shadow-sm" : "text-[#800020]/75 hover:bg-white/65")}>
               <Menu size={15} strokeWidth={2.2}/>More
             </Link>
@@ -51,7 +47,7 @@ export default function BottomNav() {
       </header>
 
       <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[520px] px-3 pb-[calc(9px+env(safe-area-inset-bottom))] lg:hidden">
-        <div className="relative grid h-[76px] grid-cols-5 items-center rounded-[27px] border border-white/85 bg-[linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,254,250,.72))] px-2 shadow-[0_16px_48px_rgba(48,37,31,.16),inset_0_1px_0_rgba(255,255,255,.98)] backdrop-blur-[30px] backdrop-saturate-[185%]">
+        <div className="relative grid h-[76px] grid-cols-4 items-center rounded-[27px] border border-white/85 bg-[linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,254,250,.72))] px-2 shadow-[0_16px_48px_rgba(48,37,31,.16),inset_0_1px_0_rgba(255,255,255,.98)] backdrop-blur-[30px] backdrop-saturate-[185%]">
           <Link href="/" aria-current={isActive("/") ? "page" : undefined} className={"mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition-all active:scale-90 " + (isActive("/") ? "text-[#800020]" : "text-[#800020]/65")}>
             <span className={"flex size-8 items-center justify-center rounded-full " + (isActive("/") ? "bg-[#800020]/[0.08] shadow-inner" : "")}><House size={19} strokeWidth={2.05}/></span>
             <span className={"text-[10px] leading-none " + (isActive("/") ? "font-extrabold" : "font-semibold")}>Home</span>
