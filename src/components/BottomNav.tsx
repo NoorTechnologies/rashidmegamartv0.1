@@ -42,9 +42,10 @@ export default function BottomNav() {
             <Link href="/contact" aria-current={isActive("/contact") ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[12px] font-bold transition-all " + (isActive("/contact") ? "bg-[#800020] text-white shadow-sm" : "text-[#800020]/80 hover:bg-[#800020]/[.06]")}><Phone size={15} strokeWidth={2.2}/>Contact</Link>
             <Link href="/more" aria-current={isActive("/more") ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[12px] font-bold transition-all " + (isActive("/more") ? "bg-[#800020] text-white shadow-sm" : "text-[#800020]/80 hover:bg-[#800020]/[.06]")}><Menu size={15} strokeWidth={2.2}/>More</Link>
           </div>
-          <FloatingLanguageSwitcher placement="inline" />
         </nav>
       </header>
+
+      <FloatingLanguageSwitcher />
 
       <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[520px] px-3 pb-[calc(9px+env(safe-area-inset-bottom))] lg:hidden">
         <div className="grid h-[76px] grid-cols-6 items-center rounded-[25px] border border-[#800020]/10 bg-[linear-gradient(115deg,#FFFEFA_0%,#F7F0DF_55%,#FFF9E9_100%)] px-2 shadow-[0_12px_36px_rgba(67,29,25,.16),inset_0_1px_0_white]">
