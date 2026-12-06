@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import FloatingLanguageSwitcher from "@/components/FloatingLanguageSwitcher";
 import {
   ArrowUpRight,
   BookOpen,
@@ -147,6 +148,15 @@ export default function MorePage() {
               <ShieldCheck size={12} /> COD · UPI on delivery
             </span>
           </div>
+        </section>
+
+        <section aria-label="Language preferences" className="mb-5 flex items-center justify-between gap-4 rounded-[22px] border border-white/90 bg-white/65 px-4 py-3.5 shadow-[0_8px_26px_rgba(42,40,34,0.05)] backdrop-blur-xl sm:mb-7 sm:px-5">
+          <div className="min-w-0">
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.17em] text-[#9A8060]">PREFERENCES</p>
+            <h2 className="mt-1 text-[13px] font-extrabold text-[#302B27] sm:text-sm">Language</h2>
+            <p className="mt-0.5 text-[10px] text-[#89847C] sm:text-[11px]">Choose English or हिंदी.</p>
+          </div>
+          <FloatingLanguageSwitcher placement="inline" />
         </section>
 
         <section aria-labelledby="quick-actions-title" className="mb-6 sm:mb-8">
