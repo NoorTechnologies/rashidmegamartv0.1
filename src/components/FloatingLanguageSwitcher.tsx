@@ -40,7 +40,7 @@ export default function FloatingLanguageSwitcher({ placement = "floating" }: { p
     <div
       ref={rootRef}
       data-no-translate
-      className={placement === "inline" ? "relative z-[60] hidden lg:block" : "pointer-events-auto fixed bottom-[calc(94px+env(safe-area-inset-bottom))] right-3 z-[60] sm:right-5 lg:bottom-6"}
+      className={placement === "inline" ? "relative z-[100] block" : "pointer-events-auto fixed bottom-[calc(94px+env(safe-area-inset-bottom))] right-3 z-[100] sm:right-5 lg:bottom-auto lg:right-6 lg:top-24"}
     >
       {open && (
         <div
