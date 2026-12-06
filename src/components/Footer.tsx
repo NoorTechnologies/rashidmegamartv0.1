@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Phone, Clock, ArrowUpRight, ShoppingBag, ShieldCheck, FileText } from "lucide-react";
+import { MapPin, Phone, ArrowUpRight, ShoppingBag, ShieldCheck, FileText } from "lucide-react";
 
 const WHATSAPP_NUMBER = "918962531603";
 const WHATSAPP_URL = "https://wa.me/" + WHATSAPP_NUMBER;
@@ -93,13 +93,6 @@ export default function Footer() {
                 <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs text-[#686868] transition hover:text-[#168447]">+91 89625 31603</a>
               </div>
             </div>
-            <div className="mt-3 flex flex-col items-center gap-1.5">
-              <Clock size={17} className="text-[#800020]" />
-              <div>
-                <p className="text-xs font-bold text-[#202124]">Opening Hours</p>
-                <p className="mt-1 text-[11px] text-[#686868]">9:00 AM – 9:00 PM</p>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -116,11 +109,6 @@ export default function Footer() {
         </div>
 
         <div className="mt-6 flex flex-col items-center justify-center gap-2 border-t border-[#800020]/10 pt-4 text-center sm:mt-7 sm:pt-5">
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            {policyLinks.map(({ label, href }) => (
-              <Link key={href} href={href} className="text-[10px] font-semibold text-[#686868] transition-colors hover:text-[#800020] sm:text-xs">{label}</Link>
-            ))}
-          </div>
           <p className="text-[10px] text-[#686868] sm:text-xs">© {new Date().getFullYear()} Rashid Mega Mart. All rights reserved.</p>
           <span className="text-[10px] font-semibold text-[#806000]">Made for your everyday needs</span>
         </div>

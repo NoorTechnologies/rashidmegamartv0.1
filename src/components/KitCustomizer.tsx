@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Plus, ShoppingCart, Trash2 } from "lucide-react";
 import type { GroceryKit } from "@/data/kits";
-import { isValidGroceryQuantity } from "@/data/grocery-rates";
+import { getGroceryLinePrice, isValidGroceryQuantity } from "@/data/grocery-rates";
 import { useCart } from "@/context/CartContext";
 import { useSiteLanguage, toEnglishCatalogue } from "@/components/LanguageProvider";
 
@@ -37,10 +37,10 @@ export default function KitCustomizer({ kit }: { kit: GroceryKit }) {
     const includedItem = kit.itemDetails?.find(
       (item) => item.name.trim().toLocaleLowerCase() === line.name.trim().toLocaleLowerCase()
     );
-    const quantityUnchanged =
-      (includedItem?.quantity ?? "").trim().toLocaleLowerCase() === line.quantity.trim().toLocaleLowerCase();
     return {
-      amount: includedItem && quantityUnchanged ? includedItem.unitPrice : null,
+      amount: includedItem
+        ? getGroceryLinePrice(line.quantity, includedItem.quantity, includedItem.unitPrice)
+        : null,
     };
   });
   const formatRate = (amount: number | null) => amount === null ? "Pending" : "₹" + amount.toLocaleString("en-IN", { maximumFractionDigits: 2 });

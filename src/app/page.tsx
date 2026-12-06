@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Truck, Package, Wallet, ClipboardList } from "lucide-react";
 import Footer from "@/components/Footer";
+import LaunchCountdown from "@/components/LaunchCountdown";
 import SponsoredBanner from "@/components/SponsoredBanner";
 import KitCard from "@/components/KitCard";
 import { getStoreKits } from "@/lib/catalog";
@@ -19,6 +20,7 @@ export default async function HomePage() {
 
   return (
     <main className="min-h-screen w-full overflow-x-clip bg-[#FAF7EF]">
+      <LaunchCountdown />
       <section data-reveal-group className="relative overflow-hidden bg-gradient-to-b from-[#F1EBDD] via-white to-[#FAF7EF] px-3 pb-7 pt-4 text-[#202124] sm:px-5 sm:pb-12 sm:pt-10">
         <div className="pointer-events-none absolute -left-24 top-10 h-64 w-64 rounded-full bg-[#F7C928]/15 blur-[90px]" />
         <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-[#168447]/[0.07] blur-[90px]" />
@@ -142,6 +144,54 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <section data-reveal className="relative isolate overflow-hidden bg-[#F8F9FA] px-3 py-10 sm:px-5 sm:py-16 md:px-6 lg:px-8">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-40" style={{ backgroundImage: "radial-gradient(#16844722 1px, transparent 1px)", backgroundSize: "18px 18px" }} />
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto mb-7 max-w-2xl text-center sm:mb-10">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#806000] sm:text-xs">Need a little help?</p>
+            <h2 className="mt-2 text-2xl font-black tracking-tight text-[#168447] sm:text-3xl">Frequently Asked Questions</h2>
+            <p className="mt-2 text-xs leading-5 text-[#686868] sm:text-sm">Quick answers about ordering grocery kits from Rashid Mega Mart.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+            {[
+              { title: "Orders", items: [
+                ["How do I place an order?", "Choose a grocery kit and send your order details through WhatsApp. Our team will review and confirm the order with you."],
+                ["Do I need to create an account?", "No account is required to place an order. You can contact us directly on WhatsApp."]
+              ]},
+              { title: "Delivery", items: [
+                ["Do you deliver in Rewa?", "Delivery availability and the applicable area are confirmed by our team when you place your order."],
+                ["When will my order arrive?", "Our team will confirm the delivery timing with you before the order is finalized."]
+              ]},
+              { title: "Payments", items: [
+                ["Which payment methods are available?", "Cash on delivery and UPI on delivery are available. Please confirm the payment details with our team."],
+                ["Is my order confirmed immediately?", "Your order is confirmed after our team reviews and approves the details on WhatsApp."]
+              ]},
+              { title: "Kits & Pricing", items: [
+                ["Can I customize a grocery kit?", "Yes. Ask our team about adjusting quantities or adding items; availability and the final price will be confirmed before approval."],
+                ["Are kit prices fixed?", "The displayed kit price is based on its listed items. Any requested changes may affect the total, which our team will confirm."]
+              ]}
+            ].map((group) => (
+              <article key={group.title} className="rounded-2xl border border-[#E8DFD1] bg-white p-4 shadow-sm sm:p-5">
+                <h3 className="mb-3 text-base font-extrabold text-[#168447] sm:text-lg">{group.title}</h3>
+                <div className="divide-y divide-[#EEE8DE]">
+                  {group.items.map(([question, answer]) => (
+                    <details key={question} className="group py-3 first:pt-0 last:pb-0">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[#202124] marker:hidden [&::-webkit-details-marker]:hidden">
+                        <span>{question}</span>
+                        <span aria-hidden="true" className="shrink-0 text-lg font-medium text-[#168447] transition-transform group-open:rotate-45">+</span>
+                      </summary>
+                      <p className="mt-2 pr-5 text-xs leading-5 text-[#686868] sm:text-sm sm:leading-6">{answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="mt-5 text-center text-xs text-[#686868]">Still have a question? <a href="https://wa.me/918962531603" target="_blank" rel="noopener noreferrer" className="font-bold text-[#168447] underline underline-offset-4">Chat with us on WhatsApp</a>.</p>
+        </div>
+      </section>
+
       <Footer />
     </main>
   );
