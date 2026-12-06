@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, Package, ShoppingCart, ClipboardList, Phone } from "lucide-react";
+import { House, Package, ShoppingCart, UserRound, Menu } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import FloatingLanguageSwitcher from "@/components/FloatingLanguageSwitcher";
 
@@ -38,12 +38,8 @@ export default function BottomNav() {
               <ShoppingCart size={16} strokeWidth={2.2}/>Cart
               {totalItems > 0 && <span className="flex min-w-5 items-center justify-center rounded-full bg-[#168447] px-1.5 py-0.5 text-[10px] font-black text-white">{totalItems > 99 ? "99+" : totalItems}</span>}
             </Link>
-            <Link href="/orders" aria-current={isActive("/orders") ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[12px] font-bold transition-all " + (isActive("/orders") ? "bg-[#800020] text-white shadow-sm" : "text-[#800020]/80 hover:bg-[#800020]/[.06]")}>
-              <ClipboardList size={15} strokeWidth={2.2}/>Orders
-            </Link>
-            <Link href="/contact" aria-current={isActive("/contact") ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[12px] font-bold transition-all " + (isActive("/contact") ? "bg-[#800020] text-white shadow-sm" : "text-[#800020]/80 hover:bg-[#800020]/[.06]")}>
-              <Phone size={15} strokeWidth={2.2}/>Contact
-            </Link>
+            <Link href="/account" aria-current={isActive("/account") ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[12px] font-bold transition-all " + (isActive("/account") ? "bg-[#800020] text-white shadow-sm" : "text-[#800020]/80 hover:bg-[#800020]/[.06]")}><UserRound size={15} strokeWidth={2.2}/>Account</Link>
+            <Link href="/more" aria-current={isActive("/more") ? "page" : undefined} className={"inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[12px] font-bold transition-all " + (isActive("/more") ? "bg-[#800020] text-white shadow-sm" : "text-[#800020]/80 hover:bg-[#800020]/[.06]")}><Menu size={15} strokeWidth={2.2}/>More</Link>
           </div>
           <FloatingLanguageSwitcher placement="inline" />
         </nav>
@@ -63,14 +59,8 @@ export default function BottomNav() {
             <span className="relative flex size-12 items-center justify-center rounded-full border-2 border-[#FFFEFA] bg-[#F7C928] text-[#800020] shadow-[0_4px_12px_rgba(64,24,32,.18)]"><ShoppingCart size={21} strokeWidth={2.2}/>{totalItems > 0 && <span className="absolute -right-1 -top-1 flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-[#FFFEFA] bg-[#168447] px-1 text-[9px] font-black text-white">{totalItems > 99 ? "99+" : totalItems}</span>}</span>
             <span className="text-[10px] font-extrabold leading-none">Cart</span>
           </Link>
-          <Link href="/orders" aria-current={isActive("/orders") ? "page" : undefined} className={"mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95 " + (isActive("/orders") ? "text-[#800020]" : "text-[#800020]/65")}>
-            <span className={"flex size-8 items-center justify-center rounded-full " + (isActive("/orders") ? "bg-[#800020]/[.08]" : "")}><ClipboardList size={19} strokeWidth={2.1}/></span>
-            <span className={"text-[10px] leading-none " + (isActive("/orders") ? "font-extrabold" : "font-semibold")}>Orders</span>
-          </Link>
-          <Link href="/contact" aria-current={isActive("/contact") ? "page" : undefined} className={"mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95 " + (isActive("/contact") ? "text-[#800020]" : "text-[#800020]/65")}>
-            <span className={"flex size-8 items-center justify-center rounded-full " + (isActive("/contact") ? "bg-[#800020]/[.08]" : "")}><Phone size={19} strokeWidth={2.1}/></span>
-            <span className={"text-[10px] leading-none " + (isActive("/contact") ? "font-extrabold" : "font-semibold")}>Contact</span>
-          </Link>
+          <Link href="/account" aria-current={isActive("/account") ? "page" : undefined} className={"mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95 " + (isActive("/account") ? "text-[#800020]" : "text-[#800020]/65")}><span className={"flex size-8 items-center justify-center rounded-full " + (isActive("/account") ? "bg-[#800020]/[.08]" : "")}><UserRound size={19} strokeWidth={2.1}/></span><span className={"text-[10px] leading-none " + (isActive("/account") ? "font-extrabold" : "font-semibold")}>Account</span></Link>
+          <Link href="/more" aria-current={isActive("/more") ? "page" : undefined} className={"mx-auto flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl transition active:scale-95 " + (isActive("/more") ? "text-[#800020]" : "text-[#800020]/65")}><span className={"flex size-8 items-center justify-center rounded-full " + (isActive("/more") ? "bg-[#800020]/[.08]" : "")}><Menu size={19} strokeWidth={2.1}/></span><span className={"text-[10px] leading-none " + (isActive("/more") ? "font-extrabold" : "font-semibold")}>More</span></Link>
         </div>
       </nav>
     </>
